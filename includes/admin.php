@@ -376,10 +376,11 @@ add_action( 'update_option_wp101_api_key', __NAMESPACE__ . '\clear_public_api_ke
 /**
  * Determine whether or not a series is relevant to the current site.
  *
- * Relevancy is determined based on two factors:
+ * Relevancy is determined based on three factors:
  *
- * 1. Does the series define any specific requirements?
- * 2. If so, does this site meet those requirements?
+ * 1. Is the series written for one editor (block or classic)? If so, can this site use it?
+ * 2. Does the series define any specific plugin requirements?
+ * 3. If so, does this site meet those requirements?
  *
  * For example, a series about Jetpack might specify that it should only be displayed on sites
  * running Jetpack — if a site doesn't have Jetpack installed and activated, don't bother
@@ -390,19 +391,76 @@ add_action( 'update_option_wp101_api_key', __NAMESPACE__ . '\clear_public_api_ke
  * @return bool Whether or not the series should be displayed.
  */
 function is_relevant_series( $series ) {
-	if ( ! isset( $series['restrictions']['plugins'] ) || empty( $series['restrictions']['plugins'] ) ) {
-		return true;
+	$editor       = series_editor( $series );
+	$plugins      = isset( $series['restrictions']['plugins'] ) ? (array) $series['restrictions']['plugins'] : array();
+	$plugins_met  = empty( $plugins ) || array_filter( $plugins, 'is_plugin_active' );
+	$block_editor = site_uses_block_editor();
+
+	if ( 'block' === $editor ) {
+		$is_relevant = $block_editor && $plugins_met;
+	} elseif ( 'classic' === $editor ) {
+		// The classic editor is in use when the block editor is off, however it was turned off.
+		$is_relevant = ! $block_editor || ( ! empty( $plugins ) && $plugins_met );
+	} else {
+		$is_relevant = (bool) $plugins_met;
 	}
 
-	$restrictions = array_filter( $series['restrictions']['plugins'], 'is_plugin_active' );
-
 	/**
-	 * Filter whether a plugin-specific series should be shown on this site.
+	 * Filter whether a series should be shown on this site.
 	 *
-	 * @param bool  $is_relevant Whether at least one of the series' plugins is active.
+	 * @param bool  $is_relevant Whether the series' editor and plugin requirements are met.
 	 * @param array $series      The series.
 	 */
-	return (bool) apply_filters( 'wp101_is_relevant_series', ! empty( $restrictions ), $series );
+	return (bool) apply_filters( 'wp101_is_relevant_series', $is_relevant, $series );
+}
+
+/**
+ * Which editor a series is written for.
+ *
+ * The API doesn't say, so block editor series are known by slug, and any series that needs the
+ * Classic Editor plugin is a classic editor series.
+ *
+ * @param array $series The series object, as returned from the API.
+ *
+ * @return string|null 'block', 'classic', or null when the series works with either editor.
+ */
+function series_editor( $series ) {
+	$slug    = isset( $series['slug'] ) ? $series['slug'] : '';
+	$plugins = isset( $series['restrictions']['plugins'] ) ? (array) $series['restrictions']['plugins'] : array();
+	$editor  = null;
+
+	if ( in_array( $slug, array( 'wordpress101', 'wordpress101-free' ), true ) ) {
+		$editor = 'block';
+	} elseif ( in_array( 'classic-editor/classic-editor.php', $plugins, true ) ) {
+		$editor = 'classic';
+	}
+
+	/**
+	 * Filter which editor a series is written for.
+	 *
+	 * @param string|null $editor 'block', 'classic', or null when the series works with either.
+	 * @param array       $series The series.
+	 */
+	$editor = apply_filters( 'wp101_series_editor', $editor, $series );
+
+	return in_array( $editor, array( 'block', 'classic' ), true ) ? $editor : null;
+}
+
+/**
+ * Whether posts on this site are edited with the block editor.
+ *
+ * This respects every way of turning the block editor off: the Classic Editor plugin (when users
+ * can't switch editors), the Disable Gutenberg plugin, themes and the
+ * use_block_editor_for_post_type filter.
+ *
+ * @return bool
+ */
+function site_uses_block_editor() {
+	if ( ! function_exists( 'use_block_editor_for_post_type' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/post.php';
+	}
+
+	return (bool) use_block_editor_for_post_type( 'post' );
 }
 
 /**

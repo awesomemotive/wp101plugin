@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Let users mark lessons as watched; progress is stored per user in the `wp101_watched_topics` user meta and removed on uninstall ([#96]).
 * Keep other plugins' admin notices from breaking the layout of the WP101 screens ([#96]).
 * Stop mentioning the video service once an API key is connected ([#96]).
-* Add the `wp101_is_relevant_series` filter ([#96]).
+* Show the Classic Editor course only when the classic editor is in use, however the block editor was turned off, and hide the block editor courses when it is off ([#58], [#92]).
+* Add the `wp101_is_relevant_series` and `wp101_series_editor` filters ([#96]).
 * Fix a PHP warning when the API returns an invalid response ([#96]).
 * Fix undefined array key warnings in the `wp101_excluded_topics` filter ([#94], [#96]).
 * Build assets with `@wordpress/scripts`, and add JavaScript and PHP test suites ([#96]).
@@ -158,5 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#52]: https://github.com/101videos/wp101plugin/pull/52
 [#53]: https://github.com/101videos/wp101plugin/pull/53
 [5.5.0]: https://github.com/awesomemotive/wp101plugin/releases/tag/v5.5.0
+[#58]: https://github.com/awesomemotive/wp101plugin/issues/58
+[#92]: https://github.com/awesomemotive/wp101plugin/issues/92
 [#94]: https://github.com/awesomemotive/wp101plugin/pull/94
 [#96]: https://github.com/awesomemotive/wp101plugin/pull/96

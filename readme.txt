@@ -84,9 +84,10 @@ For a complete list of changes, please see [the plugin's GitHub repository](http
 * New: Mark lessons as watched. Progress is saved for each user.
 * New: Search lessons, and move between them with Previous and Next.
 * New: A loading indicator while the next lesson loads.
-* New: The `wp101_is_relevant_series` filter.
+* New: The `wp101_is_relevant_series` and `wp101_series_editor` filters.
 * Improved: Notices from other plugins no longer break the Video Tutorials screens.
 * Improved: Once an API key is connected, the screens no longer mention the video service.
+* Fix: The Classic Editor course now shows whenever the classic editor is in use, not only with the Classic Editor plugin, and the block editor courses are hidden when the block editor is turned off.
 * Fix: A PHP warning when the API returns an invalid response.
 * Fix: Undefined array key warnings when using the `wp101_excluded_topics` filter.
 * Tested and verified for WordPress 7.2.
