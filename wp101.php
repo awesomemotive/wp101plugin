@@ -3,12 +3,12 @@
  * Plugin Name:       WP101 Video Tutorial Plugin
  * Plugin URI:        https://wp101plugin.com
  * Description:       A complete set of video tutorials for WordPress, WooCommerce, and more... delivered directly in the dashboard.
- * Version:           5.4.1
+ * Version:           5.5.0
  * Author:            WP101®
  * Author URI:        https://wp101.com
  * Text Domain:       wp101
- * Requires at least: 5.1
- * Requires PHP:      5.4
+ * Requires at least: 5.7
+ * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
  *
  * @package WP101
@@ -19,7 +19,7 @@ define( 'WP101_INC', __DIR__ . '/includes' );
 define( 'WP101_VIEWS', __DIR__ . '/views' );
 define( 'WP101_URL', plugins_url( '', __FILE__ ) );
 define( 'WP101_BASENAME', plugin_basename( __FILE__ ) );
-define( 'WP101_VERSION', '5.4.0' );
+define( 'WP101_VERSION', '5.5.0' );
 
 require_once WP101_INC . '/admin.php';
 require_once WP101_INC . '/class-api.php';
