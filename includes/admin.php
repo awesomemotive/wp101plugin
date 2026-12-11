@@ -39,9 +39,18 @@ function enqueue_scripts( $hook ) {
 		wp_register_script(
 			'wp101-admin',
 			WP101_URL . '/assets/js/wp101-admin.min.js',
-			array( 'jquery-ui-accordion' ),
+			array(),
 			WP101_VERSION,
 			true
+		);
+
+		wp_localize_script(
+			'wp101-admin',
+			'wp101Admin',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'wp101-watched' ),
+			)
 		);
 
 		wp_enqueue_style( 'wp101-admin' );
@@ -52,6 +61,118 @@ function enqueue_scripts( $hook ) {
 }
 
 add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_scripts' );
+
+/**
+ * Flag the WP101 screens so they can render as a full-width app.
+ *
+ * @param string $classes Space-separated admin body classes.
+ *
+ * @return string
+ */
+function admin_body_class( $classes ) {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( $screen && false !== strpos( $screen->id, 'wp101' ) ) {
+		$classes .= ' wp101-screen';
+	}
+
+	return $classes;
+}
+
+add_filter( 'admin_body_class', __NAMESPACE__ . '\admin_body_class' );
+
+/**
+ * Whether the current admin screen is one of the WP101 app screens.
+ *
+ * @return bool
+ */
+function is_wp101_screen() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	return $screen && false !== strpos( $screen->id, 'wp101' );
+}
+
+/**
+ * Keep third-party and core notices (update nags, plugin promos, etc.) off the WP101 screens.
+ *
+ * Every callback on the admin notice hooks is removed. The plugin's own notice callbacks are
+ * moved to the `wp101_app_notices` action, which the app renders in its own notices area.
+ */
+function isolate_admin_notices() {
+	global $wp_filter;
+
+	if ( ! is_wp101_screen() ) {
+		return;
+	}
+
+	$hooks = array( 'admin_notices', 'all_admin_notices', 'network_admin_notices', 'user_admin_notices' );
+	$ours  = array();
+
+	foreach ( $hooks as $hook ) {
+		if ( empty( $wp_filter[ $hook ] ) ) {
+			continue;
+		}
+
+		foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				if ( is_string( $callback['function'] ) && 0 === strpos( ltrim( $callback['function'], '\\' ), 'WP101\\' ) ) {
+					$ours[] = array( $callback['function'], $priority );
+				}
+			}
+		}
+
+		remove_all_actions( $hook );
+	}
+
+	foreach ( $ours as $callback ) {
+		add_action( 'wp101_app_notices', $callback[0], $callback[1] );
+	}
+}
+
+add_action( 'in_admin_header', __NAMESPACE__ . '\isolate_admin_notices', PHP_INT_MAX );
+
+/**
+ * Retrieve the slugs of the topics the given user has marked as watched.
+ *
+ * @param int $user_id Optional. Defaults to the current user.
+ *
+ * @return string[]
+ */
+function get_watched_topics( $user_id = 0 ) {
+	$watched = get_user_meta( $user_id ? $user_id : get_current_user_id(), 'wp101_watched_topics', true );
+
+	return is_array( $watched ) ? array_values( array_filter( $watched, 'is_string' ) ) : array();
+}
+
+/**
+ * AJAX: mark a topic as watched (or not) for the current user.
+ */
+function ajax_set_watched() {
+	check_ajax_referer( 'wp101-watched', 'nonce' );
+
+	if ( ! current_user_can( 'read' ) ) {
+		wp_send_json_error( null, 403 );
+	}
+
+	$slug = isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '';
+
+	if ( '' === $slug ) {
+		wp_send_json_error( null, 400 );
+	}
+
+	$watched = get_watched_topics();
+	$watched = array_values( array_diff( $watched, array( $slug ) ) );
+
+	if ( ! empty( $_POST['watched'] ) && '0' !== $_POST['watched'] ) {
+		$watched[] = $slug;
+	}
+
+	update_user_meta( get_current_user_id(), 'wp101_watched_topics', $watched );
+
+	wp_send_json_success( array( 'watched' => $watched ) );
+}
+
+add_action( 'wp_ajax_wp101_set_watched', __NAMESPACE__ . '\ajax_set_watched' );
 
 /**
  * Retrieve the capability necessary for users to view/purchase add-ons.
@@ -73,7 +194,7 @@ function get_addon_capability() {
  */
 function register_menu_pages() {
 	add_menu_page(
-		_x( 'WP101', 'page title', 'wp101' ),
+		_x( 'Video Tutorials', 'page title', 'wp101' ),
 		_x( 'Video Tutorials', 'menu title', 'wp101' ),
 		'read',
 		'wp101',
@@ -83,7 +204,16 @@ function register_menu_pages() {
 
 	add_submenu_page(
 		'wp101',
-		_x( 'WP101 Settings', 'page title', 'wp101' ),
+		_x( 'Video Tutorials', 'page title', 'wp101' ),
+		_x( 'Lessons', 'menu title', 'wp101' ),
+		'read',
+		'wp101',
+		__NAMESPACE__ . '\render_listings_page'
+	);
+
+	add_submenu_page(
+		'wp101',
+		_x( 'Video Tutorials Settings', 'page title', 'wp101' ),
 		_x( 'Settings', 'menu title', 'wp101' ),
 		'manage_options',
 		'wp101-settings',
@@ -212,6 +342,7 @@ function render_listings_page() {
 
 	// Filter out irrelevant series.
 	$playlist['series'] = array_filter( $playlist['series'], __NAMESPACE__ . '\is_relevant_series' );
+	$watched            = get_watched_topics();
 
 	include WP101_VIEWS . '/listings.php';
 }
@@ -220,6 +351,13 @@ function render_listings_page() {
  * Render the WP101 settings page.
  */
 function render_settings_page() {
+	$series_count = 0;
+
+	if ( TemplateTags\api()->has_api_key() ) {
+		$playlist     = TemplateTags\api()->get_playlist();
+		$series_count = count( array_filter( $playlist['series'], __NAMESPACE__ . '\is_relevant_series' ) );
+	}
+
 	include WP101_VIEWS . '/settings.php';
 }
 

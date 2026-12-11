@@ -19,10 +19,19 @@
   "private": true,
   "devDependencies": {
     "eslint-config-wordpress": "^2.0.0",
+    "grunt": "^1.6.1",
+    "grunt-cli": "^1.5.0",
     "grunt-contrib-copy": "^1.0.0",
-    "grunt-contrib-uglify": "^3.4.0",
+    "grunt-contrib-uglify": "^5.2.2",
+    "grunt-contrib-watch": "^1.1.0",
     "grunt-eslint": "^20.2.0",
-    "grunt-sass": "^2.1.0",
-    "grunt-wp-i18n": "^1.0.3"
+    "grunt-sass": "^3.1.0",
+    "grunt-wp-i18n": "^1.0.3",
+    "sass": "^1.83.0"
+  },
+  "scripts": {
+    "build": "grunt",
+    "dist": "grunt build",
+    "watch": "grunt watch"
   }
 }

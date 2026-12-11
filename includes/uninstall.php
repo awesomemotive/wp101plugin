@@ -18,6 +18,7 @@ function uninstall_plugin() {
 	delete_option( 'wp101_hidden_topics' );
 	delete_option( 'wp101_custom_topics' );
 	delete_option( 'wp101_admin_restriction' );
+	delete_metadata( 'user', 0, 'wp101_watched_topics', '', true );
 
 	clear_caches();
 }

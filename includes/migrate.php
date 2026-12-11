@@ -103,7 +103,7 @@ function render_migration_success_notice() {
 ?>
 
 	<div id="wp101-api-key-upgraded" class="notice notice-success">
-		<p><?php esc_html_e( 'WP101 has automatically upgraded your API key to work with the latest version!', 'wp101' ); ?></p>
+		<p><?php esc_html_e( 'Your API key has been automatically upgraded to work with the latest version of the video tutorials!', 'wp101' ); ?></p>
 	</div>
 
 <?php // phpcs:enable Generic.WhiteSpace.ScopeIndent.IncorrectExact
@@ -117,7 +117,7 @@ function render_migration_failure_notice() {
 ?>
 
 	<div id="wp101-api-key-upgrade-failed" class="notice notice-error">
-		<p><?php esc_html_e( 'WP101 was unable to automatically migrate your API key for the latest version.', 'wp101' ); ?></p>
+		<p><?php esc_html_e( 'Your API key could not be automatically migrated for the latest version of the video tutorials.', 'wp101' ); ?></p>
 	</div>
 
 <?php // phpcs:enable Generic.WhiteSpace.ScopeIndent.IncorrectExact
@@ -131,7 +131,7 @@ function render_constant_upgrade_notice() {
 ?>
 
 	<div id="wp101-api-key-constant-upgrade-notice" class="notice notice-warning">
-		<p><?php esc_html_e( 'Your API key has been updated to work with the latest version of WP101, but your wp-config.php requires updating:', 'wp101' ); ?></p>
+		<p><?php esc_html_e( 'Your API key has been updated to work with the latest version of the video tutorials, but your wp-config.php requires updating:', 'wp101' ); ?></p>
 		<ol>
 			<li><?php esc_html_e( 'Open your site\'s wp-config.php file in a text editor.', 'wp101' ); ?></li>
 			<li>

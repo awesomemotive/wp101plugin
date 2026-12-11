@@ -47,7 +47,7 @@ function render_shortcode( $atts ) {
 	$api  = TemplateTags\api();
 
 	if ( ! $api->account_can( 'embed-on-front-end' ) ) {
-		return shortcode_debug( __( 'Your WP101 subscription does not permit embedding on the front-end of a site.', 'wp101' ) );
+		return shortcode_debug( __( 'Your subscription does not permit embedding videos on the front-end of a site.', 'wp101' ) );
 	}
 
 	// Load the requisite files.
@@ -84,7 +84,7 @@ function render_shortcode( $atts ) {
 		return render_shortcode_single( $topic );
 	}
 
-	return shortcode_debug( __( 'No WP101 courses or video were specified.', 'wp101' ) );
+	return shortcode_debug( __( 'No courses or videos were specified.', 'wp101' ) );
 }
 add_shortcode( 'wp101', __NAMESPACE__ . '\render_shortcode' );
 

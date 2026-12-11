@@ -168,7 +168,7 @@ class API {
 		}
 
 		if ( empty( $response['publicKey'] ) ) {
-			return new WP_Error( 'missing-public-key', __( 'Unable to retrieve a valid public key from WP101.' ) );
+			return new WP_Error( 'missing-public-key', __( 'Unable to retrieve a valid public key for this site.', 'wp101' ) );
 		}
 
 		$public_key = $response['publicKey'];
@@ -501,7 +501,7 @@ class API {
 			return new WP_Error(
 				'wp101-api',
 				/* Translators: %1$s is the first error message from the API response. */
-				sprintf( __( 'The WP101 API request failed: %1$s', 'wp101' ), current( (array) $body['data'] ) ),
+				sprintf( __( 'The video tutorials request failed: %1$s', 'wp101' ), current( (array) $body['data'] ) ),
 				$body['data']
 			);
 		}

@@ -24,22 +24,6 @@ module.exports = function(grunt) {
 			},
 		},
 
-		cssmin: {
-			options: {
-				sourceMap: true
-			},
-			target: {
-				files: {
-					'assets/css/admin.min.css': [
-						'assets/admin.css'
-					],
-					'assets/css/wp101-admin.min.css': [
-						'assets/wp101-admin.css'
-					]
-				}
-			}
-		},
-
 		eslint: {
 			options: {
 				configFile: '.eslintrc'
@@ -91,6 +75,7 @@ module.exports = function(grunt) {
 
 		sass: {
 			options: {
+				implementation: require( 'sass' ),
 				outputStyle: 'compressed',
 				sourceMap: true
 			},
@@ -103,10 +88,22 @@ module.exports = function(grunt) {
 					ext: '.css'
 				}]
 			}
+		},
+
+		watch: {
+			css: {
+				files: [ 'assets/css/scss/**/*.scss' ],
+				tasks: [ 'sass' ]
+			},
+			js: {
+				files: [ 'assets/js/src/**/*.js' ],
+				tasks: [ 'eslint', 'uglify' ]
+			}
 		}
 	});
 
 	grunt.loadNpmTasks( 'grunt-sass' );
+	grunt.loadNpmTasks( 'grunt-contrib-watch' );
 	grunt.loadNpmTasks( 'grunt-contrib-copy' );
 	grunt.loadNpmTasks( 'grunt-contrib-uglify' );
 	grunt.loadNpmTasks( 'grunt-eslint' );

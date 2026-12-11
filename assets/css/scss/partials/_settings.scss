@@ -1,0 +1,191 @@
+/**
+ * Styles for the settings screen.
+ *
+ * @package WP101
+ */
+
+.wp101-settings__main {
+	flex: 999 1 560px;
+	min-width: 0;
+}
+
+.wp101-setting {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 48px;
+	padding: 28px 32px;
+	border-bottom: 1px solid $wp101-divider;
+}
+
+.wp101-setting__label {
+	flex: 1 1 220px;
+	max-width: 280px;
+
+	h2 {
+		margin: 0 0 4px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	p {
+		margin: 0;
+		color: $wp101-muted;
+		font-size: 13px;
+	}
+}
+
+.wp101-setting__control {
+	flex: 999 1 380px;
+	min-width: 0;
+	max-width: 640px;
+}
+
+.wp101-key-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	input.regular-text {
+		width: 100%;
+		min-height: 44px;
+	}
+}
+
+.wp101-key-form__label {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.wp101-key-form__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+
+	.button {
+		min-height: 40px;
+		padding: 0 18px;
+	}
+}
+
+.wp101-key-display__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+
+	code {
+		flex: 1;
+		min-width: 220px;
+		padding: 11px 14px;
+		border: 1px solid $wp101-border;
+		border-radius: 4px;
+		background: #f6f7f7;
+		font-size: 14px;
+		letter-spacing: .04em;
+		overflow-wrap: anywhere;
+	}
+
+	.button {
+		min-height: 44px;
+		padding: 0 16px;
+	}
+}
+
+.wp101-key-display__hint {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+	font-size: 13px;
+
+	&.is-ok {
+		color: $wp101-muted;
+
+		svg {
+			flex: none;
+			color: $wp101-ok;
+		}
+	}
+
+	&.is-error {
+		color: $wp101-error;
+	}
+}
+
+.wp101-code,
+.wp101-inline-note pre {
+	margin: 0;
+	padding: 14px 16px;
+	overflow-x: auto;
+	border-radius: 4px;
+	background: #1e1e1e;
+	color: #f0f0f1;
+	font-size: 13px;
+
+	code {
+		padding: 0;
+		background: transparent;
+		color: inherit;
+	}
+}
+
+.wp101-inline-note p {
+	margin: 0 0 8px;
+}
+
+.wp101-settings__aside {
+	display: flex;
+	flex: 1 1 300px;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	box-sizing: border-box;
+	min-width: 280px;
+	max-width: 380px;
+	padding: 28px 24px;
+	border-left: 1px solid $wp101-border;
+	background: $wp101-pane;
+
+	h2 {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	p {
+		margin: 0;
+		color: $wp101-muted;
+	}
+}
+
+.wp101-app .wp101-button-outline {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	font-weight: 600;
+}
+
+@media screen and (min-width: 961px) {
+	.wp101-settings__main,
+	.wp101-settings__aside {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+}
+
+@media screen and (max-width: 960px) {
+	.wp101-settings__aside {
+		max-width: none;
+		border-top: 1px solid $wp101-border;
+		border-left: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.wp101-setting {
+		padding: 24px 16px;
+	}
+}
