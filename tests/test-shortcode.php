@@ -18,6 +18,18 @@ class ShortcodeTest extends TestCase {
 		);
 	}
 
+	public function test_front_end_style_is_loaded_from_the_build() {
+		do_action( 'wp_enqueue_scripts' );
+
+		$style = wp_styles()->registered['wp101'];
+
+		$this->assertStringContainsString( '/build/frontend.css', $style->src );
+		$this->assertFileExists( WP101_DIR . '/build/frontend.css' );
+		$this->assertSame( 'replace', $style->extra['rtl'] );
+
+		$this->dequeue_assets();
+	}
+
 	public function test_can_show_course() {
 		wp_set_current_user( $this->factory()->user->create() );
 		Shortcode\register_scripts_styles();

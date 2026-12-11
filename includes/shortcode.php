@@ -14,12 +14,7 @@ use WP101\TemplateTags as TemplateTags;
  * Register scripts used for front-end display.
  */
 function register_scripts_styles() {
-	wp_register_style(
-		'wp101',
-		WP101_URL . '/assets/css/wp101.css',
-		null,
-		WP101_VERSION
-	);
+	TemplateTags\register_style( 'wp101', 'frontend' );
 }
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\register_scripts_styles' );
 

@@ -21,13 +21,23 @@ if ( ! fs.existsSync( build ) ) {
 	fail( 'build/ does not exist. Run `npm run build` first.' );
 } else {
 	// 1. Every entry the PHP code references must exist in build/.
-	const php = [
-		'includes/admin.php',
-		'includes/addons.php',
-		'includes/template-tags.php',
-	]
-		.map( read )
-		.join( '\n' );
+	const phpFiles = [
+		'wp101.php',
+		...[ 'includes', 'views', 'views/partials' ].flatMap( ( dir ) =>
+			fs
+				.readdirSync( path.join( root, dir ) )
+				.filter( ( file ) => file.endsWith( '.php' ) )
+				.map( ( file ) => `${ dir }/${ file }` )
+		),
+	];
+	const php = phpFiles.map( read ).join( '\n' );
+
+	// The old Grunt output in assets/ is no longer built or shipped.
+	for ( const file of phpFiles ) {
+		if ( /['"/]assets\/(css|js)\//.test( read( file ) ) ) {
+			fail( `${ file } loads a file from assets/, which is not built` );
+		}
+	}
 	const scripts = [ ...php.matchAll( /asset\(\s*'([a-z0-9-]+)'\s*\)/g ) ].map(
 		( m ) => m[ 1 ]
 	);
