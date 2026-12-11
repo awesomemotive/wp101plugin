@@ -265,8 +265,14 @@ class API {
 				$response['series'][ $key ]['topics'] = array_filter(
 					$series['topics'],
 					function ( $topic ) use ( $excluded ) {
-						return ! in_array( $topic['slug'], $excluded, true )
-						       && ! in_array( $topic['legacy_id'], $excluded, true );
+						// Either key may be missing: only check the ones the topic has.
+						foreach ( array( 'slug', 'legacy_id' ) as $field ) {
+							if ( isset( $topic[ $field ] ) && in_array( $topic[ $field ], $excluded, true ) ) {
+								return false;
+							}
+						}
+
+						return true;
 					}
 				);
 			}

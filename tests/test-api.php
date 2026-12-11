@@ -520,6 +520,49 @@ class ApiTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @ticket https://github.com/awesomemotive/wp101plugin/pull/94
+	 */
+	public function test_get_playlist_filters_topics_missing_a_slug_or_legacy_id() {
+		$playlist = [
+			'series' => [
+				[
+					'slug'   => 'first-series',
+					'topics' => [
+						[
+							'slug' => 'no-legacy-id',
+						],
+						[
+							'legacy_id' => 'plugin.2',
+						],
+						[
+							'slug' => 'kept-video',
+						],
+					],
+				],
+			],
+		];
+
+		$this->set_expected_response( [
+			'body' => wp_json_encode( [
+				'status' => 'success',
+				'data'   => $playlist,
+			] ),
+		] );
+
+		add_filter( 'wp101_excluded_topics', function () {
+			return [
+				'no-legacy-id',
+				'plugin.2',
+			];
+		} );
+
+		$result = API::get_instance()->get_playlist();
+
+		$this->assertCount( 1, $result['series'][0]['topics'] );
+		$this->assertSame( 'kept-video', current( $result['series'][0]['topics'] )['slug'] );
+	}
+
 	public function test_get_series() {
 		$json = [
 			'status' => 'success',
