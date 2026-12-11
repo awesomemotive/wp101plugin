@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) as of version 5.0.0.
 
+## [5.5.0]
+* Redesign the Video Tutorials screens as a full-width app: the player and lesson list fill the screen and scroll independently ([#96]).
+* Add theater mode, full-screen playback, lesson search, Previous/Next navigation and a loading indicator ([#96]).
+* Let users mark lessons as watched; progress is stored per user in the `wp101_watched_topics` user meta and removed on uninstall ([#96]).
+* Keep other plugins' admin notices from breaking the layout of the WP101 screens ([#96]).
+* Stop mentioning the video service once an API key is connected ([#96]).
+* Show the Classic Editor course only when the classic editor is in use, however the block editor was turned off, and hide the block editor courses when it is off ([#58], [#92]).
+* Add the `wp101_is_relevant_series` and `wp101_series_editor` filters ([#96]).
+* Fix a PHP warning when the API returns an invalid response ([#96]).
+* Fix undefined array key warnings in the `wp101_excluded_topics` filter ([#94], [#96]).
+* Build assets with `@wordpress/scripts`, and add JavaScript and PHP test suites ([#96]).
+* Require WordPress 5.7 and PHP 7.4; tested up to WordPress 7.2.
+
+## 5.4.1 and earlier
+* See the changelog in `readme.txt`.
+
 ## [5.1.0]
 * Run migrations across a multisite network via a background task ([#48]).
 * Store public API keys based on the site URL, enabling better handling of domain changes ([#52]).
@@ -142,3 +158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#48]: https://github.com/101videos/wp101plugin/pull/48
 [#52]: https://github.com/101videos/wp101plugin/pull/52
 [#53]: https://github.com/101videos/wp101plugin/pull/53
+[5.5.0]: https://github.com/awesomemotive/wp101plugin/releases/tag/v5.5.0
+[#58]: https://github.com/awesomemotive/wp101plugin/issues/58
+[#92]: https://github.com/awesomemotive/wp101plugin/issues/92
+[#94]: https://github.com/awesomemotive/wp101plugin/pull/94
+[#96]: https://github.com/awesomemotive/wp101plugin/pull/96

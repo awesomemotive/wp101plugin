@@ -15,6 +15,17 @@ use WP101\Addons as Addons;
  */
 class AddonTest extends TestCase {
 
+	/**
+	 * Add-on notifications are switched off in wp101.php (includes/addons.php is not loaded).
+	 */
+	public function set_up() {
+		parent::set_up();
+
+		if ( ! function_exists( 'WP101\Addons\check_plugins' ) ) {
+			$this->markTestSkipped( 'Add-on notifications are disabled: includes/addons.php is not loaded by wp101.php.' );
+		}
+	}
+
 	public function test_check_plugins() {
 		$api = $this->mock_api();
 		$api->shouldReceive( 'has_api_key' )
@@ -132,8 +143,8 @@ class AddonTest extends TestCase {
 		do_action( 'admin_notices' );
 		$output = ob_get_clean();
 
-		$this->assertContains( 'Learning Some Plugin', $output );
-		$this->assertContains( 'data-wp101-addon-slug="learning-some-plugin"', $output );
+		$this->assertStringContainsString( 'Learning Some Plugin', $output );
+		$this->assertStringContainsString( 'data-wp101-addon-slug="learning-some-plugin"', $output );
 		$this->assertTrue( wp_script_is( 'wp101-addons', 'enqueued' ) );
 	}
 
@@ -292,8 +303,8 @@ class AddonTest extends TestCase {
 		do_action( 'admin_notices' );
 		$output = ob_get_clean();
 
-		$this->assertContains( 'First plugin, Second plugin, and Third plugin', strip_tags( $output ) );
-		$this->assertContains( 'data-wp101-addon-slug="first-plugin,second-plugin,third-plugin"', $output);
+		$this->assertStringContainsString( 'First plugin, Second plugin, and Third plugin', strip_tags( $output ) );
+		$this->assertStringContainsString( 'data-wp101-addon-slug="first-plugin,second-plugin,third-plugin"', $output);
 	}
 
 	public function test_dismiss_notification() {

@@ -9,6 +9,8 @@ namespace WP101\Uninstall;
 
 use WP101\Admin as Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Clean up WP101 configuration when the plugin is uninstalled.
  */
@@ -18,6 +20,7 @@ function uninstall_plugin() {
 	delete_option( 'wp101_hidden_topics' );
 	delete_option( 'wp101_custom_topics' );
 	delete_option( 'wp101_admin_restriction' );
+	delete_metadata( 'user', 0, 'wp101_watched_topics', '', true );
 
 	clear_caches();
 }

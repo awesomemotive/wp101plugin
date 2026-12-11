@@ -1,12 +1,13 @@
 === WP101 Video Tutorial Plugin ===
-Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb
-Tags: wp101, tutorials, video, help, learn, screencast
-Requires at least: 4.1
+Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb, _smartik_
+Tags: wp101, tutorials, video, help, learn
+Requires at least: 5.7
 Requires PHP: 7.4
-Tested up to: 6.0.2
-Stable tag: 5.3.1
+Tested up to: 7.2
+Stable tag: 5.5.0
+License: GPLv2 or later
 
-The WP101® Video Tutorial Plugin provides your clients with a library of professionally-produced video tutorials for WordPress, WooCommerce, Elementor, Beaver Builder, Ninja Forms, WPForms, and more — right in their WordPress dashboard. Choose which videos to show, or add your own!
+Professional video tutorials for WordPress, WooCommerce, Elementor, and more, right in the dashboard of your WordPress site. Perfect for beginners.
 
 == Description ==
 
@@ -75,7 +76,36 @@ Yes! Simply define the `WP101_API_KEY` constant within your `wp-config` file:
 
 == Changelog ==
 
-For a complete list of changes, please see [the plugin's GitHub repository](https://github.com/leftlane/wp101plugin/blob/master/CHANGELOG.md).
+For a complete list of changes, please see [the plugin's GitHub repository](https://github.com/awesomemotive/wp101plugin/blob/master/CHANGELOG.md).
+
+= 5.5.0 =
+* New: Redesigned Video Tutorials screens. The player and the lesson list sit side by side and fill the screen, each scrolling on its own.
+* New: Theater mode and full-screen playback.
+* New: Mark lessons as watched. Progress is saved for each user.
+* New: Search lessons, and move between them with Previous and Next.
+* New: A loading indicator while the next lesson loads.
+* New: The `wp101_is_relevant_series` and `wp101_series_editor` filters.
+* Improved: Notices from other plugins no longer break the Video Tutorials screens.
+* Improved: Once an API key is connected, the screens no longer mention the video service.
+* Fix: The Classic Editor course now shows whenever the classic editor is in use, not only with the Classic Editor plugin, and the block editor courses are hidden when the block editor is turned off.
+* Fix: A PHP warning when the API returns an invalid response.
+* Fix: Undefined array key warnings when using the `wp101_excluded_topics` filter.
+* Tested and verified for WordPress 7.2.
+* WordPress 5.7 or later is now required.
+
+= 5.4.1 =
+* Fix: Deprecated notice in PHP 8.1+
+
+= 5.4.0 =
+* Tested and verified for WordPress 6.7.1
+* Fix: Major performance issues when the plugin is activated. 👈
+* Fix: The custom videos not showing up in the list of videos.
+* Replaced the old API endpoints with the new ones.
+* Code cleanup and other minor bug fixes.
+
+= 5.3.2 =
+* Tested and verified for WordPress 6.7.0
+* Changing the source of videos (internal)
 
 = 5.3.1 =
 * Tested and verified for WordPress 6.0.1

@@ -1,0 +1,18 @@
+/**
+ * Shared design tokens for the WP101 admin screens.
+ *
+ * @package WP101
+ */
+
+$wp101-accent: var(--wp-admin-theme-color, #3858e9);
+$wp101-accent-soft: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 9%, #fff);
+$wp101-text: #1e1e1e;
+$wp101-muted: #50575e;
+$wp101-border: #dcdcde;
+$wp101-divider: #f0f0f1;
+$wp101-pane: #fcfcfc;
+$wp101-ok: #007017;
+$wp101-ok-soft: #e7f5ea;
+$wp101-error: #b32d2e;
+$wp101-error-soft: #fcf0f1;
+$wp101-adminbar: var(--wp-admin--admin-bar--height, 32px);

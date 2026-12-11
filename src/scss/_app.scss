@@ -1,0 +1,289 @@
+/**
+ * Full-width app shell shared by the WP101 admin screens.
+ *
+ * @package WP101
+ */
+
+@use "variables" as *;
+
+// Let the app run edge to edge inside wp-admin.
+body.wp101-screen {
+	background: #fff;
+
+	#wpcontent {
+		padding-left: 0;
+	}
+
+	#wpbody-content {
+		padding-bottom: 0;
+	}
+
+	#wpfooter {
+		display: none;
+	}
+
+	// Anything that still renders above the app (notices are normally stripped
+	// on these screens).
+	#wpbody-content > .notice,
+	#wpbody-content > .update-nag {
+		display: none;
+	}
+}
+
+.wp101-app.wrap {
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100vh - #{$wp101-adminbar});
+	margin: 0;
+	color: $wp101-text;
+	background: #fff;
+
+	.wp-header-end {
+		margin: 0;
+		border: 0;
+	}
+}
+
+// In-app notices area, between the header and the panes.
+.wp101-app__notices {
+	flex: none;
+	max-height: 40vh;
+	overflow-y: auto;
+
+	.notice,
+	div.updated,
+	div.error {
+		margin: 16px 32px 0;
+
+		&:last-child {
+			margin-bottom: 16px;
+		}
+	}
+}
+
+.wp101-app__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 8px 24px;
+	padding: 0 32px;
+	border-bottom: 1px solid $wp101-border;
+	background: #fff;
+}
+
+.wp101-app__brand {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0 32px;
+}
+
+.wp101-app.wrap .wp101-app__title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 18px 0 16px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.25;
+
+	svg {
+		color: $wp101-accent;
+	}
+}
+
+.wp101-app__tabs {
+	display: flex;
+	gap: 4px;
+}
+
+.wp101-app__tab {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 12px;
+	color: $wp101-muted;
+	font-size: 14px;
+	text-decoration: none;
+
+	&:hover {
+		color: $wp101-text;
+	}
+
+	&:focus {
+		box-shadow: none;
+		outline: 2px solid $wp101-accent;
+		outline-offset: -2px;
+	}
+
+	&.is-active {
+		color: $wp101-text;
+		font-weight: 600;
+		box-shadow: inset 0 -3px 0 $wp101-accent;
+	}
+}
+
+.wp101-app__header-aside {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
+	padding: 8px 0;
+}
+
+.wp101-app__body {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	min-height: 0;
+}
+
+// Progress (lessons header).
+.wp101-progress {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 13px;
+}
+
+.wp101-progress__label {
+	color: $wp101-muted;
+}
+
+.wp101-progress__bar {
+	width: 120px;
+	height: 6px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: $wp101-divider;
+}
+
+.wp101-progress__fill {
+	display: block;
+	height: 100%;
+	background: $wp101-accent;
+	transition: width 0.2s ease;
+}
+
+.wp101-progress__count {
+	font-weight: 600;
+}
+
+// Connection status (settings header).
+.wp101-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+
+	&--connected {
+		color: $wp101-ok;
+		background: $wp101-ok-soft;
+	}
+
+	&--disconnected,
+	&--error {
+		color: $wp101-error;
+		background: $wp101-error-soft;
+	}
+}
+
+.wp101-status__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: currentcolor;
+}
+
+// Desktop: the app fills the window exactly; each pane scrolls on its own, the
+// page does not.
+@media screen and (min-width: 961px) {
+
+	.wp101-app.wrap {
+		height: calc(100vh - #{$wp101-adminbar});
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.wp101-app__header {
+		flex: none;
+	}
+
+	.wp101-app__body {
+		flex-wrap: nowrap;
+		min-height: 0;
+		overflow: hidden;
+	}
+}
+
+@media screen and (max-width: 782px) {
+
+	body.wp101-screen #wpcontent {
+		padding-left: 0;
+	}
+
+	.wp101-app__header {
+		padding: 0 16px;
+	}
+
+	.wp101-app__header-aside {
+		padding-bottom: 12px;
+	}
+}
+
+// Make sure the `hidden` attribute wins over component display rules.
+.wp101-app [hidden] {
+	display: none !important;
+}
+
+// Lesson navigation (lessons header).
+.wp101-lesson-nav {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.wp101-app .wp101-lesson-nav .button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 13px;
+	line-height: 1;
+}
+
+.wp101-app .wp101-lesson-nav .wp101-lesson-nav__prev {
+	padding: 0 7px;
+}
+
+.wp101-lesson-nav__next {
+	min-width: 0;
+}
+
+.wp101-lesson-nav__next-label {
+	flex: none;
+	opacity: 0.85;
+}
+
+.wp101-lesson-nav__next-title {
+	max-width: 220px;
+	overflow: hidden;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+// Keep the header on one row on smaller desktops.
+@media screen and (max-width: 1400px) {
+
+	.wp101-progress__label {
+		display: none;
+	}
+}

@@ -1,0 +1,522 @@
+/**
+ * Styles for the lessons screen.
+ *
+ * @package WP101
+ */
+
+@use "variables" as *;
+
+.wp101-stage {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.wp101-stage__screen {
+	display: flex;
+	justify-content: center;
+	padding: 32px;
+	background: #101010;
+
+	.wp101-player-wrap {
+		width: 100%;
+		max-width: 1040px;
+		background: #1e1e1e;
+	}
+}
+
+// Shown over the player while the next lesson loads.
+.wp101-player__loading {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #1e1e1e;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+
+	.is-loading > & {
+		opacity: 1;
+		visibility: visible;
+		transition: none;
+	}
+}
+
+.wp101-player__spinner {
+	box-sizing: border-box;
+	width: 40px;
+	height: 40px;
+	border: 3px solid rgba(255, 255, 255, 0.2);
+	border-top-color: #fff;
+	border-radius: 50%;
+	animation: wp101-spin 0.8s linear infinite;
+}
+
+@keyframes wp101-spin {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wp101-player__spinner {
+		animation-duration: 2s;
+	}
+}
+
+.wp101-stage__details {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1104px;
+	margin: 0 auto;
+	padding: 20px 32px 24px;
+}
+
+.wp101-stage__heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.wp101-stage__titles {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.wp101-app.wrap .wp101-stage__meta {
+	margin: 0;
+	color: $wp101-muted;
+	font-size: 13px;
+}
+
+.wp101-app.wrap .wp101-stage__title {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.wp101-stage__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.wp101-app .wp101-view-button,
+.wp101-app .wp101-watch-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	font-size: 14px;
+	line-height: 1;
+}
+
+.wp101-app .wp101-watch-toggle.is-on {
+	color: $wp101-ok;
+	border-color: #b8e6bf;
+	background: $wp101-ok-soft;
+}
+
+// Lessons pane.
+.wp101-playlist {
+	display: flex;
+	flex: 1 1 340px;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-width: 300px;
+	max-width: 380px;
+	min-height: 0;
+	border-left: 1px solid $wp101-border;
+	background: $wp101-pane;
+}
+
+.wp101-playlist__search {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 20px;
+	border-bottom: 1px solid $wp101-border;
+
+	label {
+		font-size: 13px;
+		font-weight: 600;
+	}
+}
+
+.wp101-search-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 10px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	color: $wp101-muted;
+
+	&:focus-within {
+		border-color: $wp101-accent;
+		box-shadow: 0 0 0 1px $wp101-accent;
+	}
+
+	input[type="search"] {
+		flex: 1;
+		min-width: 0;
+		min-height: 38px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		font-size: 14px;
+
+		&:focus {
+			box-shadow: none;
+			outline: none;
+		}
+	}
+}
+
+.wp101-playlist__scroll {
+	position: relative; // offsetParent for keeping the current lesson in view.
+	flex: 1;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.wp101-series {
+	border-bottom: 1px solid $wp101-border;
+}
+
+.wp101-app.wrap .wp101-series__heading {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 0;
+	padding: 0;
+	background: $wp101-pane;
+}
+
+.wp101-series__toggle {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 52px;
+	padding: 8px 20px;
+	border: 0;
+	background: transparent;
+	color: $wp101-text;
+	text-align: left;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid $wp101-accent;
+		outline-offset: -2px;
+	}
+
+	&[aria-expanded="true"] .wp101-series__chevron {
+		transform: rotate(180deg);
+	}
+}
+
+.wp101-series__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.wp101-series__title {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.wp101-series__meta {
+	color: $wp101-muted;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.wp101-series__chevron {
+	flex: none;
+	color: $wp101-muted;
+	transition: transform 0.15s ease;
+}
+
+.wp101-topics-list {
+	margin: 0;
+	padding: 0 0 6px;
+	list-style: none;
+
+	li {
+		margin: 0;
+	}
+}
+
+.wp101-topic {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 34px;
+	padding: 3px 20px;
+	color: $wp101-text;
+	font-size: 13px;
+	line-height: 1.35;
+	text-decoration: none;
+
+	&:hover {
+		color: $wp101-text;
+		background: #f0f0f1;
+	}
+
+	&:focus {
+		box-shadow: none;
+		outline: 2px solid $wp101-accent;
+		outline-offset: -2px;
+	}
+
+	&.is-watched {
+		color: $wp101-muted;
+	}
+
+	&.is-current {
+		color: $wp101-text;
+		font-weight: 600;
+		background: $wp101-accent-soft;
+	}
+}
+
+.wp101-topic__marker {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border: 1px solid $wp101-border;
+	border-radius: 50%;
+	background: #fff;
+	color: $wp101-muted;
+	font-size: 10px;
+	font-weight: 600;
+
+	.wp101-topic__check,
+	.wp101-topic__play {
+		display: none;
+	}
+
+	.is-watched & {
+		border-color: $wp101-ok-soft;
+		background: $wp101-ok-soft;
+		color: $wp101-ok;
+
+		.wp101-topic__num {
+			display: none;
+		}
+
+		.wp101-topic__check {
+			display: block;
+		}
+	}
+
+	.is-current & {
+		border-color: $wp101-accent;
+		background: $wp101-accent;
+		color: #fff;
+
+		.wp101-topic__num,
+		.wp101-topic__check {
+			display: none;
+		}
+
+		.wp101-topic__play {
+			display: block;
+		}
+	}
+}
+
+.wp101-topic__title {
+	flex: 1;
+	min-width: 0;
+}
+
+.wp101-topic__playing {
+	display: none;
+	color: $wp101-accent;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+
+	.is-current & {
+		display: inline;
+	}
+}
+
+.wp101-topic__watched-sr {
+	display: none;
+
+	.is-watched & {
+		display: inline;
+	}
+}
+
+.wp101-playlist__empty {
+	padding: 32px 20px;
+	color: $wp101-muted;
+	text-align: center;
+
+	p {
+		margin: 0;
+	}
+}
+
+.wp101-app.wrap .wp101-playlist__empty-title {
+	margin-bottom: 4px;
+	color: $wp101-text;
+	font-weight: 600;
+}
+
+// No content available.
+.wp101-app__body--empty {
+	align-items: flex-start;
+	justify-content: center;
+	padding: 64px 32px;
+}
+
+.wp101-empty {
+	max-width: 560px;
+	text-align: center;
+
+	h2 {
+		font-size: 18px;
+	}
+
+	p {
+		color: $wp101-muted;
+		font-size: 14px;
+	}
+}
+
+@media screen and (min-width: 961px) {
+
+	.wp101-stage {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		> * {
+			flex: none;
+		}
+	}
+
+	// Default view: the video takes the height left over by the details below
+	// it, so the whole stage fits the window. The column scrolls only when the
+	// window is too short for the minimum height.
+	.wp101-app:not(.is-theater) .wp101-stage > .wp101-stage__screen {
+		container-type: size;
+		flex: 1 1 0;
+		align-items: center;
+		min-height: 280px;
+
+		.wp101-player-wrap {
+			width: min(100%, 1040px, 100cqh * 16 / 9);
+		}
+	}
+}
+
+// Theater mode: the video spans the app, the lesson list moves below it and
+// the column scrolls.
+@media screen and (min-width: 961px) {
+
+	.wp101-app.is-theater {
+
+		.wp101-app__body {
+			flex-direction: column;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		.wp101-stage {
+			flex: none;
+			overflow: visible;
+		}
+
+		.wp101-stage__screen {
+			padding: 0;
+
+			.wp101-player-wrap {
+				// Fit the window height: 16:9 of the space under the admin bar
+				// and app header.
+				max-width: calc((100vh - #{$wp101-adminbar} - 61px) * 16 / 9);
+			}
+		}
+
+		.wp101-playlist {
+			flex: none;
+			max-width: none;
+			min-width: 0;
+			border-top: 1px solid $wp101-border;
+			border-left: 0;
+
+			> * {
+				box-sizing: border-box;
+				width: 100%;
+				max-width: 1104px;
+				margin: 0 auto;
+			}
+		}
+
+		.wp101-playlist__search {
+			padding: 24px 32px 16px;
+			border-bottom: 0;
+		}
+
+		.wp101-playlist__scroll {
+			overflow: visible;
+			padding: 0 12px 32px;
+		}
+	}
+}
+
+@media screen and (max-width: 960px) {
+
+	.wp101-theater-toggle {
+		display: none !important; // The layout already stacks on small screens.
+	}
+
+	.wp101-playlist {
+		max-width: none;
+		max-height: 70vh;
+		border-top: 1px solid $wp101-border;
+		border-left: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+
+	.wp101-stage__screen {
+		padding: 0;
+	}
+
+	.wp101-stage__details {
+		padding: 20px 16px 32px;
+	}
+}

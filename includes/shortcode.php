@@ -10,16 +10,13 @@ namespace WP101\Shortcode;
 use WP101\API as API;
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Register scripts used for front-end display.
  */
 function register_scripts_styles() {
-	wp_register_style(
-		'wp101',
-		WP101_URL . '/assets/css/wp101.css',
-		null,
-		WP101_VERSION
-	);
+	TemplateTags\register_style( 'wp101', 'frontend' );
 }
 add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\register_scripts_styles' );
 
@@ -47,7 +44,7 @@ function render_shortcode( $atts ) {
 	$api  = TemplateTags\api();
 
 	if ( ! $api->account_can( 'embed-on-front-end' ) ) {
-		return shortcode_debug( __( 'Your WP101 subscription does not permit embedding on the front-end of a site.', 'wp101' ) );
+		return shortcode_debug( __( 'Your subscription does not permit embedding videos on the front-end of a site.', 'wp101' ) );
 	}
 
 	// Load the requisite files.
@@ -84,7 +81,7 @@ function render_shortcode( $atts ) {
 		return render_shortcode_single( $topic );
 	}
 
-	return shortcode_debug( __( 'No WP101 courses or video were specified.', 'wp101' ) );
+	return shortcode_debug( __( 'No courses or videos were specified.', 'wp101' ) );
 }
 add_shortcode( 'wp101', __NAMESPACE__ . '\render_shortcode' );
 

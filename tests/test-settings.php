@@ -56,7 +56,7 @@ class SettingsTest extends TestCase {
 			$output
 		);
 
-		$this->assertRegExp(
+		$this->assertMatchesRegularExpression(
 			'/\<code\>' . preg_quote( substr( $key, 0, 4 ) ) . '(&#9679;)+\<\/code\>/',
 			$output
 		);

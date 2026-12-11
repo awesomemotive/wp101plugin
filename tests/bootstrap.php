@@ -7,9 +7,16 @@
 
 define( 'PROJECT_DIR', dirname( __DIR__ ) );
 
+// Composer packages: PHPUnit polyfills, Mockery, markup assertions and the WP test library.
+require_once PROJECT_DIR . '/vendor/autoload.php';
+
 $_tests_dir = getenv( 'WP_TESTS_DIR' );
 if ( ! $_tests_dir ) {
-	$_tests_dir = '/tmp/wordpress-tests-lib';
+	$_tests_dir = PROJECT_DIR . '/vendor/wp-phpunit/wp-phpunit';
+}
+
+if ( ! getenv( 'WP_PHPUNIT__TESTS_CONFIG' ) ) {
+	putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );
 }
 
 if ( ! function_exists( 'runkit_constant_remove' ) ) {
@@ -39,5 +46,4 @@ tests_add_filter( 'http_api_transports', '_mock_http_library' );
 
 // Start up the WP testing environment.
 require $_tests_dir . '/includes/bootstrap.php';
-require_once PROJECT_DIR . '/vendor/autoload.php';
 require_once __DIR__ . '/testcase.php';

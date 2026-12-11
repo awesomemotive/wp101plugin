@@ -11,3 +11,8 @@ Thumbs.db
 *.codekit
 *.log
 *.scssc
+.idea
+/svn/
+build
+/wp101.zip
+.phpunit.result.cache

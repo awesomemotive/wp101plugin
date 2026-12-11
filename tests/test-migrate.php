@@ -26,8 +26,12 @@ class MigrateTest extends TestCase {
 	/**
 	 * Clean up before each test.
 	 */
-	public function setUp() {
-		parent::setUp();
+	public function set_up() {
+		parent::set_up();
+
+		if ( ! function_exists( 'WP101\Migrate\maybe_migrate' ) ) {
+			$this->markTestSkipped( 'The legacy migration is disabled: includes/migrate.php is not loaded by wp101.php.' );
+		}
 
 		remove_all_actions( 'admin_notices' );
 		delete_option( 'wp101_custom_topics' );
@@ -282,7 +286,7 @@ class MigrateTest extends TestCase {
 		Migrate\maybe_migrate();
 
 		$this->assertContainsSelector( '#wp101-api-key-constant-remove-notice', $output );
-		$this->assertContains( "'WP101_API_KEY', '" . self::LEGACY_API_KEY . "'", $output );
+		$this->assertStringContainsString( "'WP101_API_KEY', '" . self::LEGACY_API_KEY . "'", $output );
 	}
 
 	/**

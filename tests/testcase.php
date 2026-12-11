@@ -20,15 +20,13 @@ use WP101\API;
 class TestCase extends WP_UnitTestCase {
 	use MarkupAssertionsTrait;
 
-	public function tearDown() {
-		parent::tearDown();
+	public function tear_down() {
+		parent::tear_down();
 
 		delete_option( 'wp101_api_key' );
 		delete_transient( API::get_instance()->get_public_api_key_name() );
 
-		$instance = new ReflectionProperty( API::get_instance(), 'instance' );
-		$instance->setAccessible( true );
-		$instance->setValue( null );
+		$this->set_static_property( API::get_instance(), 'instance', null );
 
 		Mockery::close();
 	}
@@ -39,9 +37,9 @@ class TestCase extends WP_UnitTestCase {
 	 * @after
 	 */
 	public function dequeue_assets() {
-		global $wp_styles, $wp_scripts;
-
-		unset( $wp_styles, $wp_scripts );
+		// unset() on a `global` only drops the local reference: reset the real globals.
+		$GLOBALS['wp_styles']  = null;
+		$GLOBALS['wp_scripts'] = null;
 	}
 
 	/**
@@ -99,9 +97,30 @@ class TestCase extends WP_UnitTestCase {
 	 */
 	protected function get_accessible_method( $class, $method ) {
 		$reflection = new ReflectionMethod( $class, $method );
-		$reflection->setAccessible( true );
+
+		// Needed before PHP 8.1; deprecated (and a no-op) from PHP 8.5.
+		if ( PHP_VERSION_ID < 80100 ) {
+			$reflection->setAccessible( true );
+		}
 
 		return $reflection;
+	}
+
+	/**
+	 * Set a protected/private static property.
+	 *
+	 * @param object|string $class    A class name or instance.
+	 * @param string        $property The property name.
+	 * @param mixed         $value    The new value.
+	 */
+	protected function set_static_property( $class, $property, $value ) {
+		$reflection = new ReflectionProperty( $class, $property );
+
+		if ( PHP_VERSION_ID < 80100 ) {
+			$reflection->setAccessible( true );
+		}
+
+		$reflection->setValue( null, $value );
 	}
 
 	/**
@@ -112,9 +131,7 @@ class TestCase extends WP_UnitTestCase {
 	protected function mock_api() {
 		$api      = API::get_instance();
 		$mock     = Mockery::mock( $api )->shouldAllowMockingProtectedMethods()->makePartial();
-		$instance = new ReflectionProperty( $api, 'instance' );
-		$instance->setAccessible( true );
-		$instance->setValue( $mock );
+		$this->set_static_property( $api, 'instance', $mock );
 
 		return API::get_instance();
 	}

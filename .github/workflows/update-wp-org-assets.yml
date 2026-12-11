@@ -1,0 +1,72 @@
+name: Update wp.org assets
+run-name: Update wp.org assets @ ${{ github.sha }}
+
+# Pushes plugin-repo-assets/ (banners, icons, screenshots) to the wp.org SVN
+# assets/ folder only. No trunk or tags touched, no new version. Use it to
+# refresh the plugin page without shipping code.
+#
+# Needs the same SVN_USERNAME / SVN_PASSWORD secrets as ship-to-wp-org.yml.
+
+on:
+  workflow_dispatch:
+
+env:
+  SLUG: wp101
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      - name: Install svn
+        run: sudo apt-get update -y && sudo apt-get install -y subversion
+
+      - name: Sync plugin-repo-assets/ to wp.org SVN assets/
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SVN_DIR="${RUNNER_TEMP}/svn-${SLUG}"
+          # Check out only the SVN root, then just assets/ in full.
+          svn checkout --depth=immediates "https://plugins.svn.wordpress.org/${SLUG}/" "$SVN_DIR"
+          svn update --set-depth=infinity "$SVN_DIR/assets"
+
+          rsync -rc --delete plugin-repo-assets/ "$SVN_DIR/assets/"
+
+          cd "$SVN_DIR/assets"
+
+          # Image mime types so wp.org shows them instead of downloading them.
+          set_mime() {
+            find . -maxdepth 1 -name "$1" -print0 | xargs -0r svn propset svn:mime-type "$2" || true
+          }
+          set_mime '*.png'  image/png
+          set_mime '*.jpg'  image/jpeg
+          set_mime '*.jpeg' image/jpeg
+          set_mime '*.gif'  image/gif
+          set_mime '*.svg'  image/svg+xml
+
+          svn add . --force --auto-props --parents --depth=infinity -q
+          svn status | awk '$1=="!" {print $2}' | xargs -r svn rm
+
+          if [[ -z "$(svn stat)" ]]; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          svn status
+
+          # Refuse to commit anything outside assets/.
+          UNEXPECTED=$(cd "$SVN_DIR" && svn stat | awk 'NF && $NF !~ /^assets\// { print }')
+          if [ -n "$UNEXPECTED" ]; then
+            echo "::error::Refusing to commit, changes found outside assets/:"
+            echo "$UNEXPECTED"
+            exit 1
+          fi
+
+          svn commit \
+            -m "Update assets from GitHub (${GITHUB_SHA::7})" \
+            --non-interactive --no-auth-cache \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
