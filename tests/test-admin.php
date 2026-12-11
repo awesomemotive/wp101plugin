@@ -276,6 +276,145 @@ class AdminTest extends TestCase {
 	}
 
 	/**
+	 * The Classic Editor course, as the API sends it.
+	 */
+	protected function classic_series() {
+		return [
+			'slug'         => 'wordpress-101',
+			'restrictions' => [
+				'plugins' => [
+					'classic-editor/classic-editor.php',
+					'fusion-core/fusion-core.php',
+				],
+			],
+		];
+	}
+
+	/**
+	 * A block editor course, as the API sends it.
+	 */
+	protected function block_series( $slug = 'wordpress101' ) {
+		return [
+			'slug'         => $slug,
+			'restrictions' => [],
+		];
+	}
+
+	/**
+	 * @link https://github.com/awesomemotive/wp101plugin/issues/92
+	 */
+	public function test_block_editor_courses_are_hidden_when_the_block_editor_is_off() {
+		update_option( 'active_plugins', [] );
+		add_filter( 'use_block_editor_for_post_type', '__return_false' );
+
+		$this->assertFalse( Admin\is_relevant_series( $this->block_series( 'wordpress101' ) ) );
+		$this->assertFalse( Admin\is_relevant_series( $this->block_series( 'wordpress101-free' ) ) );
+	}
+
+	/**
+	 * @link https://github.com/awesomemotive/wp101plugin/issues/92
+	 */
+	public function test_block_editor_courses_are_shown_when_the_block_editor_is_on() {
+		update_option( 'active_plugins', [] );
+
+		$this->assertTrue( Admin\is_relevant_series( $this->block_series( 'wordpress101' ) ) );
+		$this->assertTrue( Admin\is_relevant_series( $this->block_series( 'wordpress101-free' ) ) );
+	}
+
+	/**
+	 * @link https://github.com/awesomemotive/wp101plugin/issues/58
+	 */
+	public function test_classic_course_is_shown_when_the_block_editor_is_off_without_the_plugin() {
+		update_option( 'active_plugins', [] );
+		add_filter( 'use_block_editor_for_post_type', '__return_false' );
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
+	}
+
+	public function test_classic_course_is_hidden_when_only_the_block_editor_is_available() {
+		update_option( 'active_plugins', [] );
+
+		$this->assertFalse( Admin\is_relevant_series( $this->classic_series() ) );
+	}
+
+	/**
+	 * Classic Editor set to let users switch editors leaves the block editor on: show both.
+	 */
+	public function test_both_courses_are_shown_when_users_can_switch_editors() {
+		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-allow-users', 'allow' );
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
+		$this->assertTrue( Admin\is_relevant_series( $this->block_series() ) );
+	}
+
+	/**
+	 * Classic Editor plugin active, block editor by default, users can't switch: nobody can
+	 * reach the classic editor, so its course is hidden.
+	 */
+	public function test_classic_course_is_hidden_when_the_classic_editor_plugin_only_allows_blocks() {
+		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-replace', 'block' );
+		update_option( 'classic-editor-allow-users', 'disallow' );
+
+		$this->assertFalse( Admin\is_relevant_series( $this->classic_series() ) );
+		$this->assertTrue( Admin\is_relevant_series( $this->block_series() ) );
+	}
+
+	public function test_classic_editor_plugin_settings_filter_is_respected() {
+		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-allow-users', 'disallow' );
+		add_filter(
+			'classic_editor_plugin_settings',
+			function () {
+				return [
+					'editor'      => 'block',
+					'allow-users' => true,
+				];
+			}
+		);
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
+	}
+
+	/**
+	 * Other plugins the Classic Editor course names, like Avada's Fusion Core, still show it.
+	 */
+	public function test_classic_course_is_shown_with_its_other_required_plugins() {
+		update_option( 'active_plugins', [ 'fusion-core/fusion-core.php' ] );
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
+	}
+
+	public function test_series_editor_can_be_set_via_filter() {
+		update_option( 'active_plugins', [] );
+		add_filter( 'use_block_editor_for_post_type', '__return_false' );
+		add_filter(
+			'wp101_series_editor',
+			function ( $editor, $series ) {
+				return 'my-block-course' === $series['slug'] ? 'block' : $editor;
+			},
+			10,
+			2
+		);
+
+		$this->assertFalse( Admin\is_relevant_series( $this->block_series( 'my-block-course' ) ) );
+	}
+
+	public function test_relevance_filter_runs_for_series_without_restrictions() {
+		add_filter( 'wp101_is_relevant_series', '__return_false' );
+
+		$this->assertFalse(
+			Admin\is_relevant_series(
+				[
+					'slug'         => 'anything',
+					'restrictions' => [],
+				]
+			)
+		);
+	}
+
+	/**
 	 * @link https://github.com/liquidweb/wp101plugin/issues/40
 	 */
 	public function test_render_addons_page_indicates_when_available_series_are_visible() {
