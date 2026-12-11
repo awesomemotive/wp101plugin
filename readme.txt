@@ -1,10 +1,10 @@
 === WP101 Video Tutorial Plugin ===
-Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb
+Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb, _smartik_
 Tags: wp101, tutorials, video, help, learn
-Requires at least: 5.1
+Requires at least: 5.7
 Requires PHP: 7.4
-Tested up to: 6.7.1
-Stable tag: 5.4.1
+Tested up to: 7.2
+Stable tag: 5.5.0
 License: GPLv2 or later
 
 Professional video tutorials for WordPress, WooCommerce, Elementor, and more, right in the dashboard of your WordPress site. Perfect for beginners.
@@ -76,7 +76,21 @@ Yes! Simply define the `WP101_API_KEY` constant within your `wp-config` file:
 
 == Changelog ==
 
-For a complete list of changes, please see [the plugin's GitHub repository](https://github.com/leftlane/wp101plugin/blob/master/CHANGELOG.md).
+For a complete list of changes, please see [the plugin's GitHub repository](https://github.com/awesomemotive/wp101plugin/blob/master/CHANGELOG.md).
+
+= 5.5.0 =
+* New: Redesigned Video Tutorials screens. The player and the lesson list sit side by side and fill the screen, each scrolling on its own.
+* New: Theater mode and full-screen playback.
+* New: Mark lessons as watched. Progress is saved for each user.
+* New: Search lessons, and move between them with Previous and Next.
+* New: A loading indicator while the next lesson loads.
+* New: The `wp101_is_relevant_series` filter.
+* Improved: Notices from other plugins no longer break the Video Tutorials screens.
+* Improved: Once an API key is connected, the screens no longer mention the video service.
+* Fix: A PHP warning when the API returns an invalid response.
+* Fix: Undefined array key warnings when using the `wp101_excluded_topics` filter.
+* Tested and verified for WordPress 7.2.
+* WordPress 5.7 or later is now required.
 
 = 5.4.1 =
 * Fix: Deprecated notice in PHP 8.1+
