@@ -1,3 +1,4 @@
+<?xml version="1.0"?>
 <phpunit
 	bootstrap="tests/bootstrap.php"
 	backupGlobals="false"
@@ -7,14 +8,14 @@
 	convertWarningsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite>
+		<testsuite name="wp101">
 			<directory prefix="test-" suffix=".php">tests/</directory>
 		</testsuite>
 	</testsuites>
-	<filter>
-        <whitelist>
-            <directory suffix=".php">includes</directory>
-            <file>wp101.php</file>
-        </whitelist>
-    </filter>
+	<coverage>
+		<include>
+			<directory suffix=".php">includes</directory>
+			<file>wp101.php</file>
+		</include>
+	</coverage>
 </phpunit>

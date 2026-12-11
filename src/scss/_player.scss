@@ -4,11 +4,11 @@
  * @package WP101
  */
 
-.wp101-player-wrap, .wp101-video-wrapper {
+.wp101-player-wrap,
+.wp101-video-wrapper {
 	position: relative;
-	height: 0;
 	overflow: hidden;
-	padding-bottom: 9/16 * 100%;
+	aspect-ratio: 16 / 9;
 
 	iframe {
 		position: absolute;

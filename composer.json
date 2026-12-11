@@ -39,16 +39,18 @@
     "source": "https://github.com/awesomemotive/wp101plugin",
     "docs": "https://wp101plugin.com"
   },
-  "require": {},
   "require-dev": {
     "php": "^7.4",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "johnpbloch/wordpress-core": "7.2.*",
     "mockery/mockery": "^1.6",
     "phpcompatibility/php-compatibility": "^9.3",
     "phpunit/phpunit": "^9.0",
     "stevegrunwell/phpunit-markup-assertions": "^1.4",
     "stevegrunwell/runkit7-installer": "^1.2.0",
-    "wp-coding-standards/wpcs": "^3.0"
+    "wp-coding-standards/wpcs": "^3.0",
+    "wp-phpunit/wp-phpunit": "*",
+    "yoast/phpunit-polyfills": "^1.1"
   },
   "config": {
     "preferred-install": "dist",
@@ -56,6 +58,13 @@
     "optimize-autoloader": true,
     "platform": {
       "php": "7.4"
+    },
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
     }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs"
   }
 }

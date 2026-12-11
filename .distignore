@@ -13,6 +13,9 @@ circle.yml
 composer.json
 composer.lock
 Gruntfile.js
+webpack.config.js
+src
+.playwright-mcp
 package.json
 package-lock.json
 phpunit.xml

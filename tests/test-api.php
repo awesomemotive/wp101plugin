@@ -16,14 +16,14 @@ use WP101_Plugin;
  */
 class ApiTest extends TestCase {
 
-	public function setUp() {
-		parent::setUp();
+	public function set_up() {
+		parent::set_up();
 
 		$this->set_api_key( 'default-api-key' );
 	}
 
-	public function tearDown() {
-		parent::tearDown();
+	public function tear_down() {
+		parent::tear_down();
 
 		// Clean up after any send_request() tests.
 		remove_all_filters( 'pre_http_request' );
@@ -34,7 +34,7 @@ class ApiTest extends TestCase {
 		$key = md5( uniqid() );
 
 		$prop = new \ReflectionProperty( $api, 'api_key' );
-		$prop->setAccessible( true );
+		PHP_VERSION_ID < 80100 && $prop->setAccessible( true ); // No-op (and deprecated) from PHP 8.1+.
 		$prop->setValue( $api, $key );
 
 		$this->assertEquals( $key, $api->get_api_key() );
@@ -73,7 +73,7 @@ class ApiTest extends TestCase {
 	public function test_clear_api_key() {
 		$api  = API::get_instance();
 		$prop = new \ReflectionProperty( $api, 'api_key' );
-		$prop->setAccessible( true );
+		PHP_VERSION_ID < 80100 && $prop->setAccessible( true ); // No-op (and deprecated) from PHP 8.1+.
 
 		$api->set_api_key( md5( uniqid() ) );
 		$api->clear_api_key();
@@ -97,7 +97,7 @@ class ApiTest extends TestCase {
 		$errors = [ 'foo' => new WP_Error( 'foo', uniqid() ) ];
 		$api    = API::get_instance();
 		$prop   = new \ReflectionProperty( $api, 'errors' );
-		$prop->setAccessible( true );
+		PHP_VERSION_ID < 80100 && $prop->setAccessible( true ); // No-op (and deprecated) from PHP 8.1+.
 		$prop->setValue( $api, $errors );
 
 		$this->assertSame( $errors, $api->get_errors() );
@@ -200,7 +200,7 @@ class ApiTest extends TestCase {
 	public function test_get_public_api_key_name() {
 		$hash = substr( md5( site_url( '/' ) ), 0, 8 );
 
-		$this->assertContains(
+		$this->assertStringContainsString(
 			$hash,
 			API::get_instance()->get_public_api_key_name(),
 			'Expected the public API key transient name to include a hash of the site URL.'
@@ -518,6 +518,49 @@ class ApiTest extends TestCase {
 			$playlist['series'][0]['topics'][0]['slug'],
 			current($result['series'][0]['topics'])['slug']
 		);
+	}
+
+	/**
+	 * @ticket https://github.com/awesomemotive/wp101plugin/pull/94
+	 */
+	public function test_get_playlist_filters_topics_missing_a_slug_or_legacy_id() {
+		$playlist = [
+			'series' => [
+				[
+					'slug'   => 'first-series',
+					'topics' => [
+						[
+							'slug' => 'no-legacy-id',
+						],
+						[
+							'legacy_id' => 'plugin.2',
+						],
+						[
+							'slug' => 'kept-video',
+						],
+					],
+				],
+			],
+		];
+
+		$this->set_expected_response( [
+			'body' => wp_json_encode( [
+				'status' => 'success',
+				'data'   => $playlist,
+			] ),
+		] );
+
+		add_filter( 'wp101_excluded_topics', function () {
+			return [
+				'no-legacy-id',
+				'plugin.2',
+			];
+		} );
+
+		$result = API::get_instance()->get_playlist();
+
+		$this->assertCount( 1, $result['series'][0]['topics'] );
+		$this->assertSame( 'kept-video', current( $result['series'][0]['topics'] )['slug'] );
 	}
 
 	public function test_get_series() {
@@ -886,7 +929,7 @@ class ApiTest extends TestCase {
 
 		$this->set_expected_response( function ( $preempt, $args, $url ) use ( $key, $response ) {
 			$this->assertEquals( 'GET', $args['method'] );
-			$this->assertContains( '/test-endpoint', $url );
+			$this->assertStringContainsString( '/test-endpoint', $url );
 			$this->assertEquals( 'Bearer ' . $key, $args['headers']['Authorization'] );
 			$this->assertEquals( site_url(), $args['headers']['X-User-Domain'] );
 			$this->assertEquals( API::USER_AGENT, $args['user-agent']);
@@ -936,7 +979,7 @@ class ApiTest extends TestCase {
 		$api    = Api::get_instance();
 		$method = $this->get_accessible_method( $api, 'handle_error' );
 		$prop   = new \ReflectionProperty( $api, 'errors' );
-		$prop->setAccessible( true );
+		PHP_VERSION_ID < 80100 && $prop->setAccessible( true ); // No-op (and deprecated) from PHP 8.1+.
 		$error1 = new WP_Error( 'test1', 'Foo' );
 		$error2 = new WP_Error( 'test2', 'Bar' );
 
@@ -953,7 +996,7 @@ class ApiTest extends TestCase {
 		$api    = Api::get_instance();
 		$method = $this->get_accessible_method( $api, 'handle_error' );
 		$prop   = new \ReflectionProperty( $api, 'errors' );
-		$prop->setAccessible( true );
+		PHP_VERSION_ID < 80100 && $prop->setAccessible( true ); // No-op (and deprecated) from PHP 8.1+.
 		$error1 = new WP_Error( 'test', 'Foo' );
 		$error2 = new WP_Error( 'test', 'Bar' );
 

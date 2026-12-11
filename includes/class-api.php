@@ -168,7 +168,7 @@ class API {
 		}
 
 		if ( empty( $response['publicKey'] ) ) {
-			return new WP_Error( 'missing-public-key', __( 'Unable to retrieve a valid public key from WP101.' ) );
+			return new WP_Error( 'missing-public-key', __( 'Unable to retrieve a valid public key for this site.', 'wp101' ) );
 		}
 
 		$public_key = $response['publicKey'];
@@ -265,8 +265,14 @@ class API {
 				$response['series'][ $key ]['topics'] = array_filter(
 					$series['topics'],
 					function ( $topic ) use ( $excluded ) {
-						return ! in_array( $topic['slug'], $excluded, true )
-						       && ! in_array( $topic['legacy_id'], $excluded, true );
+						// Either key may be missing: only check the ones the topic has.
+						foreach ( array( 'slug', 'legacy_id' ) as $field ) {
+							if ( isset( $topic[ $field ] ) && in_array( $topic[ $field ], $excluded, true ) ) {
+								return false;
+							}
+						}
+
+						return true;
 					}
 				);
 			}
@@ -492,8 +498,8 @@ class API {
 		if ( ! isset( $body['status'], $body['data'] ) ) {
 			return new WP_Error(
 				'wp101-api',
-				__( 'The WP101 API request response was invalid.', 'wp101' ),
-				$body['data']
+				__( 'The video tutorials response was invalid.', 'wp101' ),
+				is_array( $body ) && isset( $body['data'] ) ? $body['data'] : null
 			);
 		}
 
@@ -501,7 +507,7 @@ class API {
 			return new WP_Error(
 				'wp101-api',
 				/* Translators: %1$s is the first error message from the API response. */
-				sprintf( __( 'The WP101 API request failed: %1$s', 'wp101' ), current( (array) $body['data'] ) ),
+				sprintf( __( 'The video tutorials request failed: %1$s', 'wp101' ), current( (array) $body['data'] ) ),
 				$body['data']
 			);
 		}
