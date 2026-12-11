@@ -69,13 +69,16 @@ This builds the assets and copies only the files listed under `files` in `packag
 
 Releases ship from GitHub Actions, never from a laptop. All three workflows below are started by hand from the **Actions** tab and read from `master`. They need two repository secrets, `SVN_USERNAME` and `SVN_PASSWORD`, for a WordPress.org account with commit access to the plugin.
 
-1. Merge the release into `develop`, then merge `develop` into `master`.
-2. Run **Ship to wp.org** with the new version, e.g. `5.6.0`. It bumps `Version`, `WP101_VERSION` and `Stable tag`, commits "Release 5.6.0" on `master`, tags `v5.6.0`, runs the checks and Plugin Check, deploys to SVN `trunk` and `tags/5.6.0` (plus `plugin-repo-assets/`), and creates a GitHub release with the zip. A version with a suffix such as `5.6.0-beta.1` makes a GitHub prerelease only and skips WordPress.org. Leave the version empty to re-ship the latest stable tag. Tick **Dry run** to run every step up to Plugin Check without pushing, tagging or deploying anything; do this once before a release.
-3. Merge `master` back into `develop` so it picks up the release commit.
+1. Open a release PR into `develop` that bumps `Version` and `WP101_VERSION` in `wp101.php`, `Stable tag` (and `Tested up to`, if needed) in `readme.txt`, and adds the changelog to `readme.txt` and `CHANGELOG.md`. See #97 for an example.
+2. Merge it, then merge `develop` into `master`. `master` needs an approving review.
+3. Run **Ship to wp.org** with **Dry run** ticked and the new version, e.g. `5.6.0`. It checks `master` carries that version in all three places, builds the zip and runs the checks and Plugin Check, but tags and deploys nothing.
+4. Run it again without **Dry run**. After the checks pass it tags `v5.6.0`, deploys to SVN `trunk` and `tags/5.6.0` (plus `plugin-repo-assets/`), and creates a GitHub release with the zip. A version with a suffix such as `5.6.0-beta.1` makes a GitHub prerelease only and skips WordPress.org; `Stable tag` stays at the last stable version. Leave the version empty to re-ship the latest stable tag.
+
+The workflows never commit to `master`. If the version doesn't match, Ship stops and asks for a release PR.
 
 The other two update the plugin page without shipping code:
 
-- **Update wp.org readme** pushes `readme.txt` to SVN `trunk`. Give it a `tested_up_to` value to bump "Tested up to" on `master` first.
+- **Update wp.org readme** pushes `master`'s `readme.txt` to SVN `trunk`. Change it in a PR first, for example to bump "Tested up to" after a WordPress release.
 - **Update wp.org assets** pushes `plugin-repo-assets/` (banners, icons, screenshots) to SVN `assets/`.
 
 Every pull request into `develop` or `master` runs **Validate PR**: PHP 7.4 compatibility, PHPUnit on PHP 7.4 and 8.3, JS lint and tests, the build check and Plugin Check. It also comments with WordPress Playground links that install the plugin built from the branch.

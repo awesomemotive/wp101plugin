@@ -3,26 +3,19 @@ run-name: Update wp.org readme @ ${{ github.sha }}
 
 # Pushes master's readme.txt to wp.org SVN trunk/readme.txt. No code, no
 # version bump, no tags. Use it to refresh the plugin page (Tested up to,
-# description, FAQ, changelog wording).
-#
-# Optional `tested_up_to`: bumps "Tested up to" on master first, commits and
-# pushes. Leave it empty to sync master's readme.txt as it is.
+# description, FAQ, changelog wording). Change readme.txt in a PR first: master
+# only takes reviewed merges, so this workflow never commits to it.
 #
 # Needs the same SVN_USERNAME / SVN_PASSWORD secrets as ship-to-wp-org.yml.
 
 on:
   workflow_dispatch:
-    inputs:
-      tested_up_to:
-        description: 'Optional: new "Tested up to" version (e.g. 7.3). Leave empty to push the readme as it is.'
-        required: false
-        default: ''
 
 env:
   SLUG: wp101
 
 permissions:
-  contents: write   # may push a bump commit to master
+  contents: read
 
 jobs:
   push:
@@ -34,27 +27,6 @@ jobs:
 
       - name: Install svn
         run: sudo apt-get update -y && sudo apt-get install -y subversion
-
-      - name: Bump "Tested up to"
-        if: inputs.tested_up_to != ''
-        run: |
-          set -euo pipefail
-          NEW="${{ inputs.tested_up_to }}"
-          if ! [[ "$NEW" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::Invalid 'Tested up to' value: '${NEW}'. Expected something like 7.3 or 7.3.1."
-            exit 1
-          fi
-          # Perl, not sed, so readme.txt keeps its CRLF line endings.
-          perl -pi -e "s/^(Tested up to:\s*).*?(\r?)\$/\${1}${NEW}\${2}/" readme.txt
-          if git diff --quiet readme.txt; then
-            echo "readme.txt already says 'Tested up to: ${NEW}'."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add readme.txt
-            git commit -m "Bump 'Tested up to' to ${NEW}"
-            git push origin HEAD:master
-          fi
 
       - name: Sync trunk/readme.txt on wp.org SVN
         env:
