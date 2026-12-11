@@ -1,9 +1,11 @@
 name: Ship to wp.org
 run-name: ${{ inputs.dry_run && 'Dry run' || 'Ship' }} ${{ inputs.version != '' && inputs.version || 'latest stable' }}
 
-# Manual only, and always from master. Give `version` to bump wp101.php and
-# readme.txt, commit "Release X.Y.Z" on master, tag vX.Y.Z and ship. Leave it
-# empty to re-ship the latest stable tag without bumping anything.
+# Manual only, and always from master. The release itself (Version,
+# WP101_VERSION, Stable tag, changelog) is bumped in a release PR first, since
+# master only takes reviewed merges. Give `version` to check master carries it,
+# build, run the checks and Plugin Check, then tag vX.Y.Z and ship. Leave it
+# empty to re-ship the latest stable tag.
 #
 # Needs the SVN_USERNAME and SVN_PASSWORD repository secrets (a wp.org account
 # with commit access to the wp101 plugin).
@@ -15,7 +17,7 @@ on:
         required: false
         default: ''
       dry_run:
-        description: 'Dry run: bump, build and run every check, but push, tag and deploy nothing.'
+        description: 'Dry run: check the version, build and run every check, but tag and deploy nothing.'
         type: boolean
         required: false
         default: false
@@ -45,10 +47,11 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Resolve version, bump and tag when it is a new release
+      - name: Resolve the version and check master carries it
         id: parse
         run: |
           set -euo pipefail
+          NEW_TAG=false
           INPUT_VERSION="${{ inputs.version }}"
           INPUT_VERSION="${INPUT_VERSION#v}"
 
@@ -72,31 +75,26 @@ jobs:
             [[ "$VERSION" == *-* ]] && IS_PRE=true
 
             if git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
-              echo "Tag ${TAG} already exists, re-shipping it without bumping."
+              echo "Tag ${TAG} already exists, re-shipping it."
               git checkout "refs/tags/${TAG}"
             else
-              echo "Creating release ${TAG} from master."
-              git config user.name "github-actions[bot]"
-              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-              # Perl, not sed, so readme.txt keeps its CRLF line endings.
-              perl -pi -e "s/^( \* Version:\s*).*?(\r?)\$/\${1}${VERSION}\${2}/" wp101.php
-              perl -pi -e "s/define\( 'WP101_VERSION', '[^']*' \)/define( 'WP101_VERSION', '${VERSION}' )/" wp101.php
-              if [ "$IS_PRE" = "false" ]; then
-                perl -pi -e "s/^(Stable tag:\s*).*?(\r?)\$/\${1}${VERSION}\${2}/" readme.txt
+              # master must already carry this version: bump it in a release PR.
+              HEADER=$(sed -nE 's/^ \* Version:[[:space:]]*([^[:space:]]+).*/\1/p' wp101.php)
+              CONSTANT=$(sed -nE "s/.*define\( *'WP101_VERSION', *'([^']+)'.*/\1/p" wp101.php)
+              STABLE=$(tr -d '\r' < readme.txt | sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p')
+              FAIL=false
+              [ "$HEADER" = "$VERSION" ] || { echo "::error file=wp101.php::Version header is '${HEADER}', expected '${VERSION}'."; FAIL=true; }
+              [ "$CONSTANT" = "$VERSION" ] || { echo "::error file=wp101.php::WP101_VERSION is '${CONSTANT}', expected '${VERSION}'."; FAIL=true; }
+              if [ "$IS_PRE" = "false" ] && [ "$STABLE" != "$VERSION" ]; then
+                echo "::error file=readme.txt::Stable tag is '${STABLE}', expected '${VERSION}'."
+                FAIL=true
               fi
-
-              if [ "${{ inputs.dry_run }}" = "true" ]; then
-                echo "Dry run: would commit, push and tag ${TAG}. Changes:"
-                git --no-pager diff --stat
-              else
-                git add wp101.php readme.txt
-                git diff --cached --quiet || git commit -m "Release ${VERSION}"
-                git push origin HEAD:master
-
-                git tag -a "${TAG}" -m "Release ${VERSION}"
-                git push origin "refs/tags/${TAG}"
+              if [ "$FAIL" = "true" ]; then
+                echo "::error::Bump the version to ${VERSION} in a release PR, merge it to master, then run this again."
+                exit 1
               fi
+              echo "master carries ${VERSION}. ${TAG} will be created once the checks pass."
+              NEW_TAG=true
             fi
           fi
 
@@ -104,6 +102,8 @@ jobs:
           [[ "$VERSION" == *-* ]] && IS_PRE=true
           {
             echo "version=$VERSION"
+            echo "tag=$TAG"
+            echo "new_tag=$NEW_TAG"
             echo "is_prerelease=$IS_PRE"
             echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
@@ -146,6 +146,19 @@ jobs:
           # Stable tag stays at the last stable on prereleases. Stable releases
           # must pass, so a forgotten Stable tag blocks the SVN deploy.
           ignore-codes: ${{ steps.parse.outputs.is_prerelease == 'true' && 'stable_tag_mismatch' || '' }}
+
+      - name: Tag the release
+        if: steps.parse.outputs.new_tag == 'true' && !inputs.dry_run
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.parse.outputs.tag }}" -m "Release ${{ steps.parse.outputs.version }}"
+          git push origin "refs/tags/${{ steps.parse.outputs.tag }}"
+
+      - name: Dry run summary
+        if: inputs.dry_run
+        run: echo "Dry run passed for ${{ steps.parse.outputs.version }}. Nothing was tagged or deployed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload staging artifact
         uses: actions/upload-artifact@v4
