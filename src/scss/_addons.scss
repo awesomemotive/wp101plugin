@@ -18,7 +18,8 @@
 		margin-right: 20px;
 	}
 
-	.wp101-addon-button, .notice {
+	.wp101-addon-button,
+	.notice {
 		align-self: flex-end;
 		margin-top: auto;
 	}
@@ -32,9 +33,9 @@
 	position: relative;
 	top: -1px;
 	display: inline-block;
-	margin-left: .6em;
-	padding: .3em .4em;
-	font-size: .65em;
+	margin-left: 0.6em;
+	padding: 0.3em 0.4em;
+	font-size: 0.65em;
 	line-height: 1;
 	text-transform: lowercase;
 	vertical-align: middle;
@@ -48,6 +49,7 @@
 }
 
 .wp101-addon-description {
+
 	p:first-child {
 		margin-top: 0;
 	}

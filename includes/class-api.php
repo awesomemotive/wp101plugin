@@ -492,8 +492,8 @@ class API {
 		if ( ! isset( $body['status'], $body['data'] ) ) {
 			return new WP_Error(
 				'wp101-api',
-				__( 'The WP101 API request response was invalid.', 'wp101' ),
-				$body['data']
+				__( 'The video tutorials response was invalid.', 'wp101' ),
+				is_array( $body ) && isset( $body['data'] ) ? $body['data'] : null
 			);
 		}
 

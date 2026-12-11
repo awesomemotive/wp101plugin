@@ -4,18 +4,7 @@
  * @package WP101
  */
 
-$wp101-accent: var(--wp-admin-theme-color, #3858e9);
-$wp101-accent-soft: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 9%, #fff);
-$wp101-text: #1e1e1e;
-$wp101-muted: #50575e;
-$wp101-border: #dcdcde;
-$wp101-divider: #f0f0f1;
-$wp101-pane: #fcfcfc;
-$wp101-ok: #007017;
-$wp101-ok-soft: #e7f5ea;
-$wp101-error: #b32d2e;
-$wp101-error-soft: #fcf0f1;
-$wp101-adminbar: var(--wp-admin--admin-bar--height, 32px);
+@use "variables" as *;
 
 // Let the app run edge to edge inside wp-admin.
 body.wp101-screen {
@@ -33,7 +22,8 @@ body.wp101-screen {
 		display: none;
 	}
 
-	// Anything that still renders above the app (notices are normally stripped on these screens).
+	// Anything that still renders above the app (notices are normally stripped
+	// on these screens).
 	#wpbody-content > .notice,
 	#wpbody-content > .update-nag {
 		display: none;
@@ -172,7 +162,7 @@ body.wp101-screen {
 	display: block;
 	height: 100%;
 	background: $wp101-accent;
-	transition: width .2s ease;
+	transition: width 0.2s ease;
 }
 
 .wp101-progress__count {
@@ -205,11 +195,13 @@ body.wp101-screen {
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: currentColor;
+	background: currentcolor;
 }
 
-// Desktop: the app fills the window exactly; each pane scrolls on its own, the page does not.
+// Desktop: the app fills the window exactly; each pane scrolls on its own, the
+// page does not.
 @media screen and (min-width: 961px) {
+
 	.wp101-app.wrap {
 		height: calc(100vh - #{$wp101-adminbar});
 		min-height: 0;
@@ -228,6 +220,7 @@ body.wp101-screen {
 }
 
 @media screen and (max-width: 782px) {
+
 	body.wp101-screen #wpcontent {
 		padding-left: 0;
 	}

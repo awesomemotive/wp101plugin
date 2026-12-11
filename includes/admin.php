@@ -28,19 +28,15 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\register_textdomain' );
 function enqueue_scripts( $hook ) {
 	// Only enqueue on WP101 pages.
 	if ( false !== strpos( $hook, 'wp101' ) ) {
-		wp_register_style(
-			'wp101-admin',
-			WP101_URL . '/assets/css/wp101-admin.css',
-			null,
-			WP101_VERSION,
-			'all'
-		);
+		$asset = TemplateTags\asset( 'admin' );
+
+		TemplateTags\register_style( 'wp101-admin', 'admin' );
 
 		wp_register_script(
 			'wp101-admin',
-			WP101_URL . '/assets/js/wp101-admin.min.js',
-			array(),
-			WP101_VERSION,
+			$asset['script'],
+			$asset['dependencies'],
+			$asset['version'],
 			true
 		);
 
@@ -398,7 +394,13 @@ function is_relevant_series( $series ) {
 
 	$restrictions = array_filter( $series['restrictions']['plugins'], 'is_plugin_active' );
 
-	return ! empty( $restrictions );
+	/**
+	 * Filter whether a plugin-specific series should be shown on this site.
+	 *
+	 * @param bool  $is_relevant Whether at least one of the series' plugins is active.
+	 * @param array $series      The series.
+	 */
+	return (bool) apply_filters( 'wp101_is_relevant_series', ! empty( $restrictions ), $series );
 }
 
 /**

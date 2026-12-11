@@ -4,6 +4,8 @@
  * @package WP101
  */
 
+@use "variables" as *;
+
 .wp101-stage {
 	display: flex;
 	flex: 999 1 560px;
@@ -96,7 +98,7 @@
 }
 
 .wp101-stage__next-label {
-	opacity: .85;
+	opacity: 0.85;
 }
 
 .wp101-stage__next-title {
@@ -235,7 +237,7 @@
 .wp101-series__chevron {
 	flex: none;
 	color: $wp101-muted;
-	transition: transform .15s ease;
+	transition: transform 0.15s ease;
 }
 
 .wp101-topics-list {
@@ -340,7 +342,7 @@
 	color: $wp101-accent;
 	font-size: 11px;
 	font-weight: 600;
-	letter-spacing: .06em;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 
 	.is-current & {
@@ -394,6 +396,7 @@
 }
 
 @media screen and (min-width: 961px) {
+
 	.wp101-stage {
 		min-height: 0;
 		overflow-y: auto;
@@ -405,9 +408,12 @@
 	}
 }
 
-// Theater mode: the video spans the app, the lesson list moves below it and the column scrolls.
+// Theater mode: the video spans the app, the lesson list moves below it and
+// the column scrolls.
 @media screen and (min-width: 961px) {
+
 	.wp101-app.is-theater {
+
 		.wp101-app__body {
 			flex-direction: column;
 			overflow-y: auto;
@@ -423,7 +429,8 @@
 			padding: 0;
 
 			.wp101-player-wrap {
-				// Fit the window height: 16:9 of the space under the admin bar and app header.
+				// Fit the window height: 16:9 of the space under the admin bar
+				// and app header.
 				max-width: calc((100vh - #{$wp101-adminbar} - 61px) * 16 / 9);
 			}
 		}
@@ -456,6 +463,7 @@
 }
 
 @media screen and (max-width: 960px) {
+
 	.wp101-theater-toggle {
 		display: none !important; // The layout already stacks on small screens.
 	}
@@ -469,6 +477,7 @@
 }
 
 @media screen and (max-width: 782px) {
+
 	.wp101-stage__screen {
 		padding: 0;
 	}

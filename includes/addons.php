@@ -141,11 +141,13 @@ function render_notification( $message, $slug ) {
  * Register the scripts necessary to save dismissed notifications.
  */
 function register_scripts() {
+	$asset = TemplateTags\asset( 'addons' );
+
 	wp_register_script(
 		'wp101-addons',
-		WP101_URL . '/assets/js/wp101-addons.min.js',
-		array( 'jquery' ),
-		WP101_VERSION,
+		$asset['script'],
+		array_unique( array_merge( array( 'jquery' ), $asset['dependencies'] ) ),
+		$asset['version'],
 		true
 	);
 

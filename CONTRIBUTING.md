@@ -24,31 +24,44 @@ This plugin uses [the WordPress coding standards](https://make.wordpress.org/cor
 
 ## Compiling assets
 
-Front-end assets (CSS and JavaScript) are light in the plugin, but are compiled and concatenated via [Grunt]:
+Assets are built with [@wordpress/scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/). Sources live in `src/` and compile to `build/` (JS, CSS, RTL CSS and `*.asset.php` dependency files):
 
 ```sh
-# Compile assets.
-$ grunt
+# One-off build.
+$ npm run build
+
+# Rebuild on change.
+$ npm start
+
+# Lint JavaScript and SCSS.
+$ npm run lint:js
+$ npm run lint:css
 ```
 
 ## Running tests
 
-Tests for the plugin are written using [the WordPress core test suite](https://make.wordpress.org/core/handbook/testing/automated-testing/phpunit/), and are run automatically as part of the plugin's Continuous Integration (CI) pipeline.
+JavaScript tests use Vitest (via `wp-scripts test-unit-js`). `npm test` runs them, then builds and checks that every asset the PHP loads exists in `build/`:
+
+```sh
+$ npm test
+```
+
+PHP tests use [the WordPress core test suite](https://make.wordpress.org/core/handbook/testing/automated-testing/phpunit/), installed through Composer (`wp-phpunit/wp-phpunit` and `johnpbloch/wordpress-core`). They need an empty MySQL database. **Every table in it is dropped on each run**, so never point it at a real site:
+
+```sh
+$ export WP_TESTS_DB_NAME=wp101_tests WP_TESTS_DB_USER=root WP_TESTS_DB_PASSWORD=secret WP_TESTS_DB_HOST=127.0.0.1
+$ composer test
+```
+
+All settings are optional and default to the values in `tests/wp-tests-config.php`.
 
 When contributing code, please include appropriate tests!
 
 ## Building a release
 
-When the plugin is ready for release, we use [Grunt] to build our release:
-
 ```sh
-$ grunt build
+$ npm run build
+$ npm run zip
 ```
 
-This will compile all assets, then copy the files necessary for inclusion into a `dist/` directory. This directory can be copied directly into the `trunk` directory of the WordPress plugin's Subversion repo:
-
-```sh
-cp -r dist/* /path/to/svn/wp101/trunk
-```
-
-[Grunt]: https://gruntjs.com/
+This creates `wp101.zip` with only the files listed under `files` in `package.json`. Its contents can be copied into the `trunk` directory of the plugin's Subversion repo.

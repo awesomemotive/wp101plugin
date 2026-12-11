@@ -4,6 +4,8 @@
  * @package WP101
  */
 
+@use "variables" as *;
+
 .wp101-settings__main {
 	flex: 999 1 560px;
 	min-width: 0;
@@ -81,7 +83,7 @@
 		border-radius: 4px;
 		background: #f6f7f7;
 		font-size: 14px;
-		letter-spacing: .04em;
+		letter-spacing: 0.04em;
 		overflow-wrap: anywhere;
 	}
 
@@ -168,6 +170,7 @@
 }
 
 @media screen and (min-width: 961px) {
+
 	.wp101-settings__main,
 	.wp101-settings__aside {
 		min-height: 0;
@@ -177,6 +180,7 @@
 }
 
 @media screen and (max-width: 960px) {
+
 	.wp101-settings__aside {
 		max-width: none;
 		border-top: 1px solid $wp101-border;
@@ -185,6 +189,7 @@
 }
 
 @media screen and (max-width: 782px) {
+
 	.wp101-setting {
 		padding: 24px 16px;
 	}

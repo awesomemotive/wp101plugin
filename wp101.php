@@ -15,6 +15,7 @@
  */
 
 
+define( 'WP101_DIR', __DIR__ );
 define( 'WP101_INC', __DIR__ . '/includes' );
 define( 'WP101_VIEWS', __DIR__ . '/views' );
 define( 'WP101_URL', plugins_url( '', __FILE__ ) );
