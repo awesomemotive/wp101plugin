@@ -117,21 +117,99 @@ describe( 'initPlaylist', () => {
 		);
 	} );
 
-	it( 'toggles a series open and closed', () => {
+	it( 'closes the current series and reopens it without changing lesson', () => {
 		setup();
 
-		const toggle = document.querySelectorAll(
-			'.wp101-series__toggle'
-		)[ 1 ];
-		const list = document.querySelectorAll( '.wp101-topics-list' )[ 1 ];
-
-		toggle.click();
-		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
-		expect( list.hidden ).toBe( false );
+		const [ basics ] = document.querySelectorAll( '.wp101-series' );
+		const toggle = basics.querySelector( '.wp101-series__toggle' );
+		const list = basics.querySelector( '.wp101-topics-list' );
 
 		toggle.click();
 		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
 		expect( list.hidden ).toBe( true );
+
+		toggle.click();
+		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		expect( list.hidden ).toBe( false );
+		expect( window.location.hash ).toBe( '' );
+	} );
+
+	it( 'keeps only one series open and starts its first lesson', async () => {
+		setup();
+
+		const [ basics, menus ] = document.querySelectorAll( '.wp101-series' );
+		const changed = navigate( 'custom-menus' );
+
+		menus.querySelector( '.wp101-series__toggle' ).click();
+
+		expect( menus.querySelector( '.wp101-topics-list' ).hidden ).toBe(
+			false
+		);
+		expect( basics.querySelector( '.wp101-topics-list' ).hidden ).toBe(
+			true
+		);
+
+		await changed;
+
+		expect( $( '#wp101-player-title' ).textContent ).toBe(
+			'Creating Custom Menus'
+		);
+		expect( basics.querySelector( '.wp101-topics-list' ).hidden ).toBe(
+			true
+		);
+	} );
+
+	it( 'closes the other series when moving into a new one', async () => {
+		window.location.hash = 'posts-vs-pages';
+		setup();
+
+		const [ basics, menus ] = document.querySelectorAll( '.wp101-series' );
+		const changed = navigate( 'custom-menus' );
+
+		$( '#wp101-next' ).click();
+		await changed;
+
+		expect( menus.querySelector( '.wp101-topics-list' ).hidden ).toBe(
+			false
+		);
+		expect( basics.querySelector( '.wp101-topics-list' ).hidden ).toBe(
+			true
+		);
+	} );
+
+	it( 'covers the player while a lesson loads', async () => {
+		setup();
+
+		const wrap = $( '.wp101-player-wrap' );
+
+		expect( wrap.classList.contains( 'is-loading' ) ).toBe( true );
+		expect( wrap.getAttribute( 'aria-busy' ) ).toBe( 'true' );
+
+		$( '#wp101-player' ).dispatchEvent( new Event( 'load' ) );
+
+		expect( wrap.classList.contains( 'is-loading' ) ).toBe( false );
+		expect( wrap.getAttribute( 'aria-busy' ) ).toBe( 'false' );
+
+		const changed = navigate( 'posts-vs-pages' );
+		$( '#wp101-next' ).click();
+		await changed;
+
+		expect( wrap.classList.contains( 'is-loading' ) ).toBe( true );
+	} );
+
+	it( 'stops showing the loading cover if the player never reports back', () => {
+		vi.useFakeTimers();
+
+		try {
+			setup();
+			vi.advanceTimersByTime( 15000 );
+
+			expect(
+				$( '.wp101-player-wrap' ).classList.contains( 'is-loading' )
+			).toBe( false );
+		} finally {
+			vi.useRealTimers();
+		}
 	} );
 
 	it( 'filters lessons by search and shows an empty state', () => {

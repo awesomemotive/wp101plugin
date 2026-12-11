@@ -4,7 +4,6 @@
  * @package
  */
 
-const OPEN_SERIES_KEY = 'wp101OpenSeries';
 const CURRENT_VIDEO_KEY = 'wp101CurrentVideo';
 export const THEATER_KEY = 'wp101Theater';
 
@@ -70,6 +69,7 @@ export function initPlaylist( options = {} ) {
 	const listScroll = doc.querySelector( '.wp101-playlist__scroll' );
 	const theaterBtn = doc.getElementById( 'wp101-theater-toggle' );
 	const fullscreenBtn = doc.getElementById( 'wp101-fullscreen' );
+	const playerWrap = player.parentElement;
 	const topics = Array.from( playlist.querySelectorAll( '.wp101-topic' ) );
 	const allSeries = () =>
 		Array.from( playlist.querySelectorAll( '.wp101-series' ) );
@@ -84,37 +84,42 @@ export function initPlaylist( options = {} ) {
 		series.querySelector( '.wp101-topics-list' ).hidden = ! open;
 	}
 
-	function storeOpenSeries() {
-		const open = Array.from(
-			playlist.querySelectorAll(
-				'.wp101-series__toggle[aria-expanded="true"]'
-			)
-		).map( ( toggle ) => seriesOf( toggle ).dataset.series );
-
-		writeStorage(
-			win.sessionStorage,
-			OPEN_SERIES_KEY,
-			JSON.stringify( open )
-		);
+	/**
+	 * Open one series and close the others, so only one is open at a time.
+	 *
+	 * @param {HTMLElement} series The series to open.
+	 */
+	function openOnly( series ) {
+		allSeries().forEach( ( el ) => setSeriesOpen( el, el === series ) );
 	}
 
-	function restoreOpenSeries() {
-		let open = [];
-
-		try {
-			open =
-				JSON.parse(
-					readStorage( win.sessionStorage, OPEN_SERIES_KEY )
-				) || [];
-		} catch {
-			open = [];
+	/**
+	 * Scroll the lesson list so a series starts at the top of it.
+	 *
+	 * @param {HTMLElement} series The series.
+	 */
+	function scrollSeriesToTop( series ) {
+		if ( listScroll && ! isTheater() ) {
+			listScroll.scrollTop = series.offsetTop;
 		}
+	}
 
-		allSeries().forEach( ( series ) => {
-			if ( open.includes( series.dataset.series ) ) {
-				setSeriesOpen( series, true );
-			}
-		} );
+	let loadingTimer = null;
+
+	/**
+	 * Cover the player until the new lesson has loaded.
+	 *
+	 * @param {boolean} on Whether the player is loading.
+	 */
+	function setLoading( on ) {
+		playerWrap.classList.toggle( 'is-loading', on );
+		playerWrap.setAttribute( 'aria-busy', on ? 'true' : 'false' );
+		win.clearTimeout( loadingTimer );
+
+		// Never leave the player covered if the load event doesn't arrive.
+		if ( on ) {
+			loadingTimer = win.setTimeout( () => setLoading( false ), 15000 );
+		}
 	}
 
 	/**
@@ -186,11 +191,16 @@ export function initPlaylist( options = {} ) {
 			return;
 		}
 
+		// The series heading sticks to the top of the list and covers what's under it.
+		const heading = seriesOf( current ).querySelector(
+			'.wp101-series__heading'
+		);
+		const headingHeight = heading ? heading.offsetHeight : 0;
 		const top = current.offsetTop;
 		const bottom = top + current.offsetHeight;
 
 		if (
-			top < listScroll.scrollTop + 56 ||
+			top < listScroll.scrollTop + headingHeight ||
 			bottom > listScroll.scrollTop + listScroll.clientHeight
 		) {
 			listScroll.scrollTop = Math.max(
@@ -220,10 +230,14 @@ export function initPlaylist( options = {} ) {
 		current = el;
 		current.classList.add( 'is-current' );
 		current.setAttribute( 'aria-current', 'true' );
-		setSeriesOpen( seriesOf( current ), true );
-		storeOpenSeries();
+		if ( search.value ) {
+			setSeriesOpen( seriesOf( current ), true );
+		} else {
+			openOnly( seriesOf( current ) );
+		}
 
 		if ( player.getAttribute( 'src' ) !== el.dataset.mediaSrc ) {
+			setLoading( true );
 			player.setAttribute( 'src', el.dataset.mediaSrc );
 		}
 
@@ -321,9 +335,7 @@ export function initPlaylist( options = {} ) {
 		} );
 
 		if ( ! query ) {
-			allSeries().forEach( ( series ) => setSeriesOpen( series, false ) );
-			restoreOpenSeries();
-			setSeriesOpen( seriesOf( current ), true );
+			openOnly( seriesOf( current ) );
 		}
 
 		emptyState.hidden = anyVisible;
@@ -354,14 +366,29 @@ export function initPlaylist( options = {} ) {
 	playlist.addEventListener( 'click', ( e ) => {
 		const toggle = e.target.closest( '.wp101-series__toggle' );
 
-		if ( toggle ) {
-			setSeriesOpen(
-				seriesOf( toggle ),
-				'true' !== toggle.getAttribute( 'aria-expanded' )
-			);
-			storeOpenSeries();
+		if ( ! toggle ) {
+			return;
+		}
+
+		const series = seriesOf( toggle );
+		const open = 'true' !== toggle.getAttribute( 'aria-expanded' );
+
+		// While searching, every matching series stays open.
+		if ( ! open || search.value ) {
+			setSeriesOpen( series, open );
+			return;
+		}
+
+		openOnly( series );
+		scrollSeriesToTop( series );
+
+		// Opening another series starts its first lesson.
+		if ( seriesOf( current ) !== series ) {
+			goTo( series.querySelector( '.wp101-topic' ) );
 		}
 	} );
+
+	player.addEventListener( 'load', () => setLoading( false ) );
 
 	prevBtn.addEventListener( 'click', () =>
 		goTo( topics[ topics.indexOf( current ) - 1 ] )
@@ -402,7 +429,6 @@ export function initPlaylist( options = {} ) {
 		}
 	} );
 
-	restoreOpenSeries();
 	loadTopic();
 	updateTheaterButton();
 

@@ -18,7 +18,7 @@ export const lessonsMarkup = ( { watched = [] } = {} ) => `
 	<span class="wp101-progress__fill"></span>
 	<div class="wp101-app__body">
 		<main class="wp101-stage">
-			<iframe id="wp101-player"></iframe>
+			<div class="wp101-player-wrap"><iframe id="wp101-player"></iframe></div>
 			<p id="wp101-player-meta"></p>
 			<h2 id="wp101-player-title"></h2>
 			<button type="button" id="wp101-theater-toggle" aria-pressed="false">

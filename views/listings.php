@@ -42,6 +42,12 @@ if ( $total_topics ) {
 			esc_html( number_format_i18n( $total_topics ) )
 		)
 	);
+
+	$wp101_header_aside = sprintf(
+		'<div class="wp101-lesson-nav"><button type="button" class="button wp101-lesson-nav__prev" id="wp101-prev" aria-label="%1$s" title="%1$s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"></path></svg></button><button type="button" class="button button-primary wp101-lesson-nav__next" id="wp101-next"><span class="wp101-lesson-nav__next-label">%2$s</span><span class="wp101-lesson-nav__next-title" id="wp101-next-title"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div>',
+		esc_attr__( 'Previous lesson', 'wp101' ),
+		esc_html__( 'Next:', 'wp101' )
+	) . $wp101_header_aside;
 }
 
 ?>
@@ -59,6 +65,7 @@ if ( $total_topics ) {
 			<main class="wp101-stage" data-total="<?php echo esc_attr( $total_topics ); ?>">
 				<div class="wp101-stage__screen">
 					<div class="wp101-player-wrap">
+						<div class="wp101-player__loading" aria-hidden="true"><span class="wp101-player__spinner"></span></div>
 						<iframe id="wp101-player" title="<?php esc_attr_e( 'Video player', 'wp101' ); ?>" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 					</div>
 				</div>
@@ -83,18 +90,6 @@ if ( $total_topics ) {
 							<span class="wp101-watch-toggle__label" data-label-off="<?php esc_attr_e( 'Mark as watched', 'wp101' ); ?>" data-label-on="<?php esc_attr_e( 'Watched', 'wp101' ); ?>"><?php esc_html_e( 'Mark as watched', 'wp101' ); ?></span>
 						</button>
 						</div>
-					</div>
-
-					<div class="wp101-stage__nav">
-						<button type="button" class="button wp101-stage__prev" id="wp101-prev">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"></path></svg>
-							<?php esc_html_e( 'Previous', 'wp101' ); ?>
-						</button>
-						<button type="button" class="button button-primary wp101-stage__next" id="wp101-next">
-							<span class="wp101-stage__next-label"><?php esc_html_e( 'Up next:', 'wp101' ); ?></span>
-							<span class="wp101-stage__next-title" id="wp101-next-title"></span>
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg>
-						</button>
 					</div>
 				</div>
 			</main>

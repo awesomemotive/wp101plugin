@@ -64,7 +64,7 @@ body.wp101-screen {
 .wp101-app__header {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	align-items: stretch;
 	justify-content: space-between;
 	gap: 8px 24px;
 	padding: 0 32px;
@@ -127,8 +127,10 @@ body.wp101-screen {
 
 .wp101-app__header-aside {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	padding-bottom: 14px;
+	gap: 8px 24px;
+	padding: 8px 0;
 }
 
 .wp101-app__body {
@@ -151,7 +153,7 @@ body.wp101-screen {
 }
 
 .wp101-progress__bar {
-	width: 140px;
+	width: 120px;
 	height: 6px;
 	overflow: hidden;
 	border-radius: 6px;
@@ -237,4 +239,51 @@ body.wp101-screen {
 // Make sure the `hidden` attribute wins over component display rules.
 .wp101-app [hidden] {
 	display: none !important;
+}
+
+// Lesson navigation (lessons header).
+.wp101-lesson-nav {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.wp101-app .wp101-lesson-nav .button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 13px;
+	line-height: 1;
+}
+
+.wp101-app .wp101-lesson-nav .wp101-lesson-nav__prev {
+	padding: 0 7px;
+}
+
+.wp101-lesson-nav__next {
+	min-width: 0;
+}
+
+.wp101-lesson-nav__next-label {
+	flex: none;
+	opacity: 0.85;
+}
+
+.wp101-lesson-nav__next-title {
+	max-width: 220px;
+	overflow: hidden;
+	font-weight: 600;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+// Keep the header on one row on smaller desktops.
+@media screen and (max-width: 1400px) {
+
+	.wp101-progress__label {
+		display: none;
+	}
 }
