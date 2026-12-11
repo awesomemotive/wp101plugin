@@ -14,6 +14,7 @@
  * @package WP101
  */
 
+defined( 'ABSPATH' ) || exit;
 
 define( 'WP101_DIR', __DIR__ );
 define( 'WP101_INC', __DIR__ . '/includes' );

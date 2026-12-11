@@ -9,6 +9,8 @@
  * @package WP101
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $query_args = array(
 	'host' => site_url(),
 );

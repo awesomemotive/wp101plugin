@@ -11,6 +11,8 @@ use WP101\API;
 use WP101\Migrate as Migrate;
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Register the plugin textdomain.
  */
@@ -259,7 +261,7 @@ function register_settings() {
 		'wp101',
 		'wp101_api_key',
 		[
-			'description'       => _x( 'The key used to authenticate with WP101plugin.com.', 'wp101' ),
+			'description'       => __( 'The key used to authenticate with WP101plugin.com.', 'wp101' ),
 			'sanitize_callback' => __NAMESPACE__ . '\sanitize_api_key',
 			'show_in_rest'      => false,
 		]

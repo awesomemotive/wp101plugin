@@ -1,0 +1,185 @@
+name: Validate PR
+
+on:
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  php-compat:
+    name: PHP 7.4 compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer
+
+      - run: composer install --no-progress --no-interaction
+
+      - name: PHPCompatibility on shipped PHP files
+        run: vendor/bin/phpcs --standard=PHPCompatibility --runtime-set testVersion 7.4- --extensions=php wp101.php includes views
+
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp101_tests
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    env:
+      WP_TESTS_DB_HOST: 127.0.0.1
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASSWORD: root
+      WP_TESTS_DB_NAME: wp101_tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - run: composer install --no-progress --no-interaction
+
+      # The plugin loads its CSS and JS from build/, and some tests check those files exist.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci && npm run build
+
+      - run: composer test
+
+  js:
+    name: JS lint, tests and build check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run lint:js
+      - run: npm run lint:css
+      - run: npm test
+
+  build-and-preview:
+    name: Build, Plugin Check & Playground preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # sticky Playground comment
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build production zip
+        id: stage
+        run: bash bin/build-release.sh
+
+      # TEMPORARY, same as universally-plugin: wp-env <= 11.8.0 hangs on Node 24.16+,
+      # and plugin-check-action asks for Node 24. Pin 24.15.0 until the fix ships
+      # (WordPress/gutenberg#78828, WordPress/plugin-check-action#579).
+      - name: Pin Node 24.15.0 for plugin-check-action
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.15.0'
+
+      - name: Drop newer Node 24.x from toolcache so the pin wins
+        run: find "$RUNNER_TOOL_CACHE/node" -maxdepth 1 -type d -name '24.*' ! -name '24.15.0' -exec rm -rf {} +
+
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/staging/wp101
+          # stable_tag_mismatch: develop can carry a bumped Version before release.
+          # The real gate is in ship-to-wp-org.yml.
+          ignore-codes: 'stable_tag_mismatch'
+
+      - name: Upload built plugin
+        if: always() && steps.stage.outcome == 'success'
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: wp101-pr-${{ github.event.pull_request.number }}
+          # Upload dist/staging (not the inner folder) so the zip keeps the wp101/ folder.
+          path: dist/staging
+          retention-days: 14
+
+      - name: Compose Playground links
+        if: always() && steps.upload.outcome == 'success'
+        id: playground
+        run: |
+          set -euo pipefail
+          ZIP_URL="https://nightly.link/${{ github.repository }}/actions/artifacts/${{ steps.upload.outputs.artifact-id }}.zip"
+          BLUEPRINT='{"landingPage":"/wp-admin/admin.php?page=wp101-settings","login":true,"steps":[{"step":"installPlugin","pluginData":{"resource":"url","url":"'"${ZIP_URL}"'"}}]}'
+          ENCODED=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$BLUEPRINT")
+          link() { echo "[open](https://playground.wordpress.net/?php=$1&wp=$2#${ENCODED})"; }
+
+          TABLE=$(cat <<EOT
+          | WP \ PHP | 7.4 | 8.0 | 8.3 |
+          |---|---|---|---|
+          | 6.3 | $(link 7.4 6.3) | — | — |
+          | latest | $(link 7.4 latest) | $(link 8.0 latest) | $(link 8.3 latest) |
+          EOT
+          )
+
+          DELIM="EOF_$(date +%s)"
+          {
+            echo "zip_url=${ZIP_URL}"
+            echo "table<<${DELIM}"
+            echo "$TABLE"
+            echo "${DELIM}"
+          } >> "$GITHUB_OUTPUT"
+
+      # PRs from forks get a read-only token, so the comment can't be posted.
+      # The links are still in the job summary.
+      - name: Playground links in the job summary
+        if: always() && steps.playground.outcome == 'success'
+        run: echo "${{ steps.playground.outputs.table }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sticky Playground comment
+        if: always() && steps.playground.outcome == 'success' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: pr-playground
+          message: |
+            **Test this PR in WordPress Playground**
+
+            Each link installs the plugin built from this branch into a fresh WordPress.
+
+            ${{ steps.playground.outputs.table }}
+
+            Direct zip download: ${{ steps.playground.outputs.zip_url }}
+
+            Built from `${{ github.event.pull_request.head.sha }}`. The artifact expires in 14 days.

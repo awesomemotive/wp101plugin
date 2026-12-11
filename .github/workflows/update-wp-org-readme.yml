@@ -1,0 +1,89 @@
+name: Update wp.org readme
+run-name: Update wp.org readme @ ${{ github.sha }}
+
+# Pushes master's readme.txt to wp.org SVN trunk/readme.txt. No code, no
+# version bump, no tags. Use it to refresh the plugin page (Tested up to,
+# description, FAQ, changelog wording).
+#
+# Optional `tested_up_to`: bumps "Tested up to" on master first, commits and
+# pushes. Leave it empty to sync master's readme.txt as it is.
+#
+# Needs the same SVN_USERNAME / SVN_PASSWORD secrets as ship-to-wp-org.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tested_up_to:
+        description: 'Optional: new "Tested up to" version (e.g. 7.3). Leave empty to push the readme as it is.'
+        required: false
+        default: ''
+
+env:
+  SLUG: wp101
+
+permissions:
+  contents: write   # may push a bump commit to master
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      - name: Install svn
+        run: sudo apt-get update -y && sudo apt-get install -y subversion
+
+      - name: Bump "Tested up to"
+        if: inputs.tested_up_to != ''
+        run: |
+          set -euo pipefail
+          NEW="${{ inputs.tested_up_to }}"
+          if ! [[ "$NEW" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Invalid 'Tested up to' value: '${NEW}'. Expected something like 7.3 or 7.3.1."
+            exit 1
+          fi
+          # Perl, not sed, so readme.txt keeps its CRLF line endings.
+          perl -pi -e "s/^(Tested up to:\s*).*?(\r?)\$/\${1}${NEW}\${2}/" readme.txt
+          if git diff --quiet readme.txt; then
+            echo "readme.txt already says 'Tested up to: ${NEW}'."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add readme.txt
+            git commit -m "Bump 'Tested up to' to ${NEW}"
+            git push origin HEAD:master
+          fi
+
+      - name: Sync trunk/readme.txt on wp.org SVN
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SVN_DIR="${RUNNER_TEMP}/svn-${SLUG}"
+          svn checkout --depth=immediates "https://plugins.svn.wordpress.org/${SLUG}/" "$SVN_DIR"
+          svn update --set-depth=files "$SVN_DIR/trunk"
+
+          cp readme.txt "$SVN_DIR/trunk/readme.txt"
+          cd "$SVN_DIR/trunk"
+
+          if [[ -z "$(svn stat readme.txt)" ]]; then
+            echo "Nothing to commit, trunk/readme.txt already matches master."
+            exit 0
+          fi
+
+          # Only trunk/readme.txt may change.
+          UNEXPECTED=$(cd "$SVN_DIR" && svn stat | awk 'NF && $NF != "trunk/readme.txt" { print }')
+          if [ -n "$UNEXPECTED" ]; then
+            echo "::error::Refusing to commit, changes found outside trunk/readme.txt:"
+            echo "$UNEXPECTED"
+            exit 1
+          fi
+
+          svn status
+          svn commit \
+            -m "Update readme.txt from GitHub (${GITHUB_SHA::7})" \
+            --non-interactive --no-auth-cache \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD"

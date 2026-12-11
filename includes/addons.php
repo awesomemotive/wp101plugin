@@ -13,6 +13,8 @@ namespace WP101\Addons;
 use WP101\Admin as Admin;
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Scan the active plugins for anything that might have a WP101 add-on series available.
  *

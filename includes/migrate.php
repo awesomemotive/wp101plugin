@@ -9,6 +9,8 @@ namespace WP101\Migrate;
 
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Apply any necessary migrations.
  *
