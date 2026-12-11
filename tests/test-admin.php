@@ -342,9 +342,48 @@ class AdminTest extends TestCase {
 	 */
 	public function test_both_courses_are_shown_when_users_can_switch_editors() {
 		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-allow-users', 'allow' );
 
 		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
 		$this->assertTrue( Admin\is_relevant_series( $this->block_series() ) );
+	}
+
+	/**
+	 * Classic Editor plugin active, block editor by default, users can't switch: nobody can
+	 * reach the classic editor, so its course is hidden.
+	 */
+	public function test_classic_course_is_hidden_when_the_classic_editor_plugin_only_allows_blocks() {
+		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-replace', 'block' );
+		update_option( 'classic-editor-allow-users', 'disallow' );
+
+		$this->assertFalse( Admin\is_relevant_series( $this->classic_series() ) );
+		$this->assertTrue( Admin\is_relevant_series( $this->block_series() ) );
+	}
+
+	public function test_classic_editor_plugin_settings_filter_is_respected() {
+		update_option( 'active_plugins', [ 'classic-editor/classic-editor.php' ] );
+		update_option( 'classic-editor-allow-users', 'disallow' );
+		add_filter(
+			'classic_editor_plugin_settings',
+			function () {
+				return [
+					'editor'      => 'block',
+					'allow-users' => true,
+				];
+			}
+		);
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
+	}
+
+	/**
+	 * Other plugins the Classic Editor course names, like Avada's Fusion Core, still show it.
+	 */
+	public function test_classic_course_is_shown_with_its_other_required_plugins() {
+		update_option( 'active_plugins', [ 'fusion-core/fusion-core.php' ] );
+
+		$this->assertTrue( Admin\is_relevant_series( $this->classic_series() ) );
 	}
 
 	public function test_series_editor_can_be_set_via_filter() {

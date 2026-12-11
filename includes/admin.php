@@ -399,8 +399,7 @@ function is_relevant_series( $series ) {
 	if ( 'block' === $editor ) {
 		$is_relevant = $block_editor && $plugins_met;
 	} elseif ( 'classic' === $editor ) {
-		// The classic editor is in use when the block editor is off, however it was turned off.
-		$is_relevant = ! $block_editor || ( ! empty( $plugins ) && $plugins_met );
+		$is_relevant = ! $block_editor || classic_editor_still_reachable( $plugins );
 	} else {
 		$is_relevant = (bool) $plugins_met;
 	}
@@ -444,6 +443,65 @@ function series_editor( $series ) {
 	$editor = apply_filters( 'wp101_series_editor', $editor, $series );
 
 	return in_array( $editor, array( 'block', 'classic' ), true ) ? $editor : null;
+}
+
+/**
+ * Whether a classic editor series is still of use while the block editor is on for posts.
+ *
+ * With the block editor on, the classic editor is only reachable through the Classic Editor
+ * plugin when it lets users switch editors. Any other plugin the series names (such as Avada's
+ * Fusion Core) still counts as before.
+ *
+ * @param array $plugins The plugins the series names in its restrictions.
+ *
+ * @return bool
+ */
+function classic_editor_still_reachable( $plugins ) {
+	$classic_editor = 'classic-editor/classic-editor.php';
+	$other_plugins  = array_diff( $plugins, array( $classic_editor ) );
+
+	if ( array_filter( $other_plugins, 'is_plugin_active' ) ) {
+		return true;
+	}
+
+	return is_plugin_active( $classic_editor ) && classic_editor_users_can_switch();
+}
+
+/**
+ * Whether the Classic Editor plugin lets users choose their editor.
+ *
+ * Mirrors how the plugin reads its own settings, which it keeps private: the
+ * classic_editor_plugin_settings filter first, then the network options on multisite, then the
+ * site option.
+ *
+ * @return bool
+ */
+function classic_editor_users_can_switch() {
+	$settings = apply_filters( 'classic_editor_plugin_settings', false );
+
+	if ( is_array( $settings ) ) {
+		return ! empty( $settings['allow-users'] );
+	}
+
+	if ( is_multisite() ) {
+		$defaults = apply_filters(
+			'classic_editor_network_default_settings',
+			array(
+				'editor'      => 'block' === get_network_option( null, 'classic-editor-replace' ) ? 'block' : 'classic',
+				'allow-users' => false,
+			)
+		);
+
+		if ( 'allow' !== get_network_option( null, 'classic-editor-allow-sites' ) ) {
+			return ! empty( $defaults['allow-users'] );
+		}
+
+		$site_option = get_option( 'classic-editor-allow-users' );
+
+		return $site_option ? 'allow' === $site_option : ! empty( $defaults['allow-users'] );
+	}
+
+	return 'allow' === get_option( 'classic-editor-allow-users' );
 }
 
 /**
