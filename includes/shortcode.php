@@ -10,6 +10,8 @@ namespace WP101\Shortcode;
 use WP101\API as API;
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Register scripts used for front-end display.
  */

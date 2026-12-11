@@ -7,6 +7,8 @@
 
 namespace WP101\Deprecated;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Inform a user when an older function, action, or filter has been deprecated.
  *

@@ -1,0 +1,219 @@
+name: Ship to wp.org
+run-name: ${{ inputs.dry_run && 'Dry run' || 'Ship' }} ${{ inputs.version != '' && inputs.version || 'latest stable' }}
+
+# Manual only, and always from master. Give `version` to bump wp101.php and
+# readme.txt, commit "Release X.Y.Z" on master, tag vX.Y.Z and ship. Leave it
+# empty to re-ship the latest stable tag without bumping anything.
+#
+# Needs the SVN_USERNAME and SVN_PASSWORD repository secrets (a wp.org account
+# with commit access to the wp101 plugin).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New version (e.g. 5.5.0 or 5.6.0-beta.1). Leave empty to re-ship the latest stable tag.'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run: bump, build and run every check, but push, tag and deploy nothing.'
+        type: boolean
+        required: false
+        default: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SLUG: wp101
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ship-to-wp-org
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.parse.outputs.version }}
+      is_prerelease: ${{ steps.parse.outputs.is_prerelease }}
+      sha: ${{ steps.parse.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve version, bump and tag when it is a new release
+        id: parse
+        run: |
+          set -euo pipefail
+          INPUT_VERSION="${{ inputs.version }}"
+          INPUT_VERSION="${INPUT_VERSION#v}"
+
+          if [ -z "$INPUT_VERSION" ]; then
+            TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -v -- '-' | head -n1 || true)
+            if [ -z "$TAG" ]; then
+              echo "::error::No stable tags found. Give 'version' to create the first one."
+              exit 1
+            fi
+            VERSION="${TAG#v}"
+            echo "Re-shipping latest stable tag: $TAG"
+            git checkout "refs/tags/${TAG}"
+          else
+            VERSION="$INPUT_VERSION"
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+              echo "::error::Invalid version: '${VERSION}'. Expected semver (e.g. 5.5.0 or 5.6.0-beta.1)."
+              exit 1
+            fi
+            TAG="v${VERSION}"
+            IS_PRE=false
+            [[ "$VERSION" == *-* ]] && IS_PRE=true
+
+            if git rev-parse --verify "refs/tags/${TAG}" >/dev/null 2>&1; then
+              echo "Tag ${TAG} already exists, re-shipping it without bumping."
+              git checkout "refs/tags/${TAG}"
+            else
+              echo "Creating release ${TAG} from master."
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+              # Perl, not sed, so readme.txt keeps its CRLF line endings.
+              perl -pi -e "s/^( \* Version:\s*).*?(\r?)\$/\${1}${VERSION}\${2}/" wp101.php
+              perl -pi -e "s/define\( 'WP101_VERSION', '[^']*' \)/define( 'WP101_VERSION', '${VERSION}' )/" wp101.php
+              if [ "$IS_PRE" = "false" ]; then
+                perl -pi -e "s/^(Stable tag:\s*).*?(\r?)\$/\${1}${VERSION}\${2}/" readme.txt
+              fi
+
+              if [ "${{ inputs.dry_run }}" = "true" ]; then
+                echo "Dry run: would commit, push and tag ${TAG}. Changes:"
+                git --no-pager diff --stat
+              else
+                git add wp101.php readme.txt
+                git diff --cached --quiet || git commit -m "Release ${VERSION}"
+                git push origin HEAD:master
+
+                git tag -a "${TAG}" -m "Release ${VERSION}"
+                git push origin "refs/tags/${TAG}"
+              fi
+            fi
+          fi
+
+          IS_PRE=false
+          [[ "$VERSION" == *-* ]] && IS_PRE=true
+          {
+            echo "version=$VERSION"
+            echo "is_prerelease=$IS_PRE"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Tag=$TAG Version=$VERSION Prerelease=$IS_PRE"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer
+
+      - name: PHP 7.4 compatibility
+        run: |
+          composer install --no-progress --no-interaction
+          vendor/bin/phpcs --standard=PHPCompatibility --runtime-set testVersion 7.4- --extensions=php wp101.php includes views
+
+      - name: JS tests
+        run: npm ci && npm run test:js
+
+      - name: Build production zip
+        run: bash bin/build-release.sh "${{ steps.parse.outputs.version }}"
+
+      # TEMPORARY: see validate-pr.yml.
+      - name: Pin Node 24.15.0 for plugin-check-action
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24.15.0'
+
+      - name: Drop newer Node 24.x from toolcache so the pin wins
+        run: find "$RUNNER_TOOL_CACHE/node" -maxdepth 1 -type d -name '24.*' ! -name '24.15.0' -exec rm -rf {} +
+
+      - name: WordPress Plugin Check (hard gate)
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/staging/${{ env.SLUG }}
+          # Stable tag stays at the last stable on prereleases. Stable releases
+          # must pass, so a forgotten Stable tag blocks the SVN deploy.
+          ignore-codes: ${{ steps.parse.outputs.is_prerelease == 'true' && 'stable_tag_mismatch' || '' }}
+
+      - name: Upload staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-staging
+          path: |
+            dist/staging/${{ env.SLUG }}
+            dist/${{ env.SLUG }}-${{ steps.parse.outputs.version }}.zip
+          retention-days: 7
+
+  deploy-svn:
+    needs: build
+    if: needs.build.outputs.is_prerelease == 'false' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - name: Download staging artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-staging
+          path: dist
+
+      - name: Deploy to wp.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SLUG: wp101
+          BUILD_DIR: dist/staging/wp101
+          ASSETS_DIR: plugin-repo-assets
+          VERSION: ${{ needs.build.outputs.version }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+
+  gh-release:
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download staging artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-staging
+          path: dist
+
+      - name: Compose release body with Playground link
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          ZIP_URL="https://github.com/${{ github.repository }}/releases/download/v${VERSION}/${SLUG}-${VERSION}.zip"
+          BLUEPRINT="{\"landingPage\":\"/wp-admin/admin.php?page=wp101-settings\",\"login\":true,\"steps\":[{\"step\":\"installPlugin\",\"pluginData\":{\"resource\":\"url\",\"url\":\"${ZIP_URL}\"}}]}"
+          ENCODED=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$BLUEPRINT")
+          {
+            echo "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/v${VERSION}/CHANGELOG.md) for what changed."
+            echo
+            echo "[Try in WordPress Playground](https://playground.wordpress.net/?php=8.0#${ENCODED})"
+          } > release-body.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Version ${{ needs.build.outputs.version }}
+          tag_name: v${{ needs.build.outputs.version }}
+          target_commitish: ${{ needs.build.outputs.sha }}
+          prerelease: ${{ needs.build.outputs.is_prerelease == 'true' }}
+          body_path: release-body.md
+          files: dist/${{ env.SLUG }}-${{ needs.build.outputs.version }}.zip

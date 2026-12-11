@@ -8,6 +8,8 @@
  * @package WP101
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $wp101_tabs = array(
 	'lessons' => array(
 		'label' => _x( 'Lessons', 'admin tab', 'wp101' ),

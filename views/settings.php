@@ -9,6 +9,8 @@
 
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 $api_key      = TemplateTags\get_api_key();
 $via_constant = defined( 'WP101_API_KEY' );
 

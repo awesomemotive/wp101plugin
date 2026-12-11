@@ -9,6 +9,8 @@ namespace WP101\Uninstall;
 
 use WP101\Admin as Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Clean up WP101 configuration when the plugin is uninstalled.
  */

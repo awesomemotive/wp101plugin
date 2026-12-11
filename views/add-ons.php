@@ -11,6 +11,8 @@
 
 use WP101\TemplateTags as TemplateTags;
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 
 <main class="wrap wp101-addons">

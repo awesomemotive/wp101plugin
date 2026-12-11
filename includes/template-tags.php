@@ -10,6 +10,8 @@ namespace WP101\TemplateTags;
 use WP101\Admin as Admin;
 use WP101\API;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Describe a compiled asset from the build/ directory.
  *
