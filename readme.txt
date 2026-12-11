@@ -133,6 +133,9 @@ For a complete list of changes, please see [the plugin's GitHub repository](http
 
 == Upgrade Notice ==
 
+= 5.5.0 =
+* Redesigned Video Tutorials screens with theater mode, search and watched progress. Requires WordPress 5.7 and PHP 7.4.
+
 = 5.3.1 =
 * Tested and verified for WordPress 6.0.1
 * Resolved warning in PHP 8
@@ -151,93 +154,3 @@ For a complete list of changes, please see [the plugin's GitHub repository](http
 
 = 5.0.0 =
 * We’ve completely redesigned the WP101 Plugin from the ground-up, adding brand new features and improving the entire experience.
-
-= 4.2.1 =
-* In addition to whether or not the Classic Editor plugin is installed and activated, this minor fix also checks to see if filters are being used to disable Gutenberg. If so, display the previous version of our WordPress 101 videos instead of the new videos for Gutenberg and 5.0. Thanks, Cliff Seal!
-
-= 4.2 =
-* Re-added the previous WordPress 101 videos for the Classic Editor in WordPress 4.9 or older, provided the Classic Editor plugin is also installed and activated.
-
-= 4.1 =
-* Brand new WordPress 101 video tutorial series, completely rewritten for the all-new Gutenberg Block Editor in WordPress 5.0!
-
-= 4.1 =
-* We’ve added videos for the MailPoet plugin, provided that plugin is installed and activated.
-
-= 4.0.2 =
-* Minor bug fix.
-
-= 4.0.1 =
-* Minor fix.
-
-= 4.0 =
-* This is a big one! The WP101 Plugin now includes videos for WooCommerce and Jetpack, provided those plugins are also installed. Plus a few more goodies.
-
-= 3.2.2 =
-* Minor changes to description verbiage and fixed a tiny typo.
-* Tested and verified for WordPress 4.3!
-
-= 3.2.1 =
-* Changed title to reflect the new name of the Yoast SEO plugin.
-
-= 3.2 =
-* We’ve updated the Yoast SEO plugin videos for version 2.0.
-* Tested and verified for WordPress 4.2!
-
-= 3.1 =
-* This important update adds the ability to limit access to the settings panel to a specific administrator, plus adds several new filters for this new feature. Thanks, Justin Sainton!
-* We’ve also assigned the plugin instance to a (global) variable, to make it accessible outside the plugin for modifications. Thanks, John Sundberg!
-
-= 3.0.4 =
-* Bug fixes for hiding and showing all the SEO videos. Thanks, Justin Sainton!
-
-= 3.0.3 =
-* Added more detailed docs on the built-in hooks to filter the list of videos, or even add your own!
-
-= 3.0 =
-* We’ve added videos for the Yoast SEO plugin, provided that plugin is installed.
-* Added new filters for developers. You can now filter the topics and videos returned on wp101_get_help_topics and wp101_get_custom_help_topics.
-* Increased the default size of the video player, plus added responsive support for all your devices!
-* Minor coding standards cleanup.
-
-= 2.1.1 =
-* Bug fix for missing wp101_icon_url error.
-
-= 2.1 =
-* Updated for WordPress 3.8, including new menu icon.
-
-= 2.0.6 =
-* Bug fix for missing api_key_notset_message.
-
-= 2.0.5 =
-* Bug fix to address issue when hiding the first video in the list.
-
-= 2.0.4 =
-* Minor changes to improve the white-labeled experience.
-
-= 2.0.3 =
-* Fix to ensure hardcoded API keys are not lost on upgrade.
-
-= 2.0.2 =
-* Bug fix to address "API key not valid" error on multisite installations.
-* Removed redundant notification when API key is not set.
-
-= 2.0.1 =
-* Minor fix to ensure the actively-playing video title is bold.
-
-= 2.0 =
-* Includes the ability to hide individual videos.
-* Includes he ability to add your own custom videos.
-* Compatibility with WordPress 3.4.
-
-= 1.1.1 =
-* Minor fix related to hardcoded API keys. Added a custom menu icon.
-
-= 1.1 =
-* Made API Key input field more secure, and a couple of widely-requested minor changes.
-
-= 1.0.1 =
-* Minor bug fix for multisite installations.
-
-= 1.0 =
-First version!
