@@ -1,5 +1,5 @@
 === WP101 Video Tutorial Plugin ===
-Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb
+Contributors: shawndh, markjaquith, mordauk, JustinSainton, wpsmith, bhwebworks, liquidweb, _smartik_
 Tags: wp101, tutorials, video, help, learn
 Requires at least: 5.7
 Requires PHP: 7.4
